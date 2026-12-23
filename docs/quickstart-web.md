@@ -413,13 +413,15 @@ The summary line scores each category from 0 to 100. A web run measures three:
 `responsiveness` and `memory` show `n/a` and are left out of `overall`. To measure `responsiveness`, add frame
 timings from `watchPerformance` as the [frame timing quickstart](quickstart-frame-timing.md) shows. `overall` is the weighted mean of the
 measured categories; by default `a11y` and `perf` weigh 3 times as much as `best-practices`. `report.html` colors
-each score the way Lighthouse does: 90 to 100 passes, 50 to 89 is average, and 0 to 49 fails. The bands are only a
-reading aid; the gate compares scores with the baseline, not with the bands.
+each score the way Lighthouse does: 90 to 100 passes, 50 to under 90 is average, and under 50 fails. The bands are
+only a reading aid; the gate compares scores with the baseline, not with the bands. The report and the CLI both
+round scores to one decimal.
 
 `report.html` is self-contained and has these sections:
 
 - **Scores**: overall and per category.
-- **Compared with the baseline**: new findings, written by `ci` only.
+- **Compared with the baseline**: each new and fixed finding on one line, linked to its full entry, and the score
+  changes. Written by `ci` only.
 - **Findings**: grouped by category and severity, each with its route, rule, and target element when there is one.
 - **Fixed since the baseline**: findings that disappeared, also `ci` only. Accept them with `flighthouse baseline --update`.
 - **Measurements**: Lighthouse metrics such as Largest Contentful Paint, with their scores.

@@ -29,7 +29,7 @@ export 'src/pipeline/assemble.dart';
 export 'src/pipeline/baseline_update.dart';
 export 'src/pipeline/diff.dart';
 export 'src/pipeline/fingerprint.dart' show fingerprint, fingerprintVersion;
-export 'src/pipeline/gate.dart';
+export 'src/pipeline/gate.dart' hide formatScore;
 export 'src/pipeline/log_normal.dart' show logNormalScore;
 export 'src/pipeline/scoring.dart' show measurementScore, score;
 export 'src/pipeline/normalize.dart'

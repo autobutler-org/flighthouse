@@ -151,7 +151,10 @@ String formatPoints(double points) => switch (points.toStringAsFixed(1)) {
   final text => text,
 };
 
-String _points(double score) => formatPoints(score * 100);
+String formatScore(double? score) => switch (score) {
+  final value? => formatPoints(value * 100),
+  null => 'n/a',
+};
 
 String _at(String? target) => switch (target) {
   final selector? when selector.isNotEmpty => ' at ${_selector(selector)}',
@@ -185,11 +188,11 @@ String describeViolation(GateViolation violation) => switch (violation) {
     :final current,
     :final maxDrop,
   ) =>
-    '${category.id} score dropped from ${_points(baseline)} to '
-        '${_points(current)}, more than the allowed ${formatPoints(maxDrop)} points',
+    '${category.id} score dropped from ${formatScore(baseline)} to '
+        '${formatScore(current)}, more than the allowed ${formatPoints(maxDrop)} points',
   OverallScoreDrop(:final baseline, :final current, :final maxDrop) =>
-    'overall score dropped from ${_points(baseline)} to '
-        '${_points(current)}, more than the allowed ${formatPoints(maxDrop)} points',
+    'overall score dropped from ${formatScore(baseline)} to '
+        '${formatScore(current)}, more than the allowed ${formatPoints(maxDrop)} points',
   CategoryNoLongerMeasured(:final category) =>
     '${category.id} was measured in the baseline but not in this run',
   OverallNoLongerMeasured() =>
