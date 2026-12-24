@@ -339,7 +339,7 @@ drops are measured from its scores. The gate fails only on new findings and scor
 block a merge.
 
 `baseline --update` accepts every current finding, whatever it is. The first baseline therefore accepts everything
-the app has today, including real failures and `Needs review:` results; read the first report before committing
+the app has today, including real failures and `Needs review` results; read the first report before committing
 it. Update the baseline when you have fixed findings (`ci` lists them as fixed), when you deliberately accept a new
 finding or a lower score, or when you add a route. Run `baseline --update` locally after a `collect`, review the
 diff of `flighthouse-baseline.json`, and commit it.
@@ -422,7 +422,8 @@ round scores to one decimal.
 - **Scores**: overall and per category.
 - **Compared with the baseline**: each new and fixed finding on one line, linked to its full entry, and the score
   changes. Written by `ci` only.
-- **Findings**: grouped by category and severity, each with its route, rule, and target element when there is one.
+- **Findings**: grouped by category and severity, each with its route, rule, target element when there is one, and a
+  link to the tool's explanation of the rule.
 - **Fixed since the baseline**: findings that disappeared, also `ci` only. Accept them with `flighthouse baseline --update`.
 - **Measurements**: Lighthouse metrics such as Largest Contentful Paint, with their scores.
 
@@ -441,7 +442,8 @@ gate failed
 ```
 
 `Needs review:` marks an axe `incomplete` result: axe could not decide, often because Flutter paints text on a
-canvas. Treat those as questions to check, not confirmed failures.
+canvas. Treat those as questions to check, not confirmed failures. They have their own badge in `report.html` and
+`"kind": "needs-review"` in `report.json`.
 
 Performance scores vary between runs on the same build. [The quark variance measurement](evidence/quark-variance.md)
 found drops of up to 2.85 perf points and 1.22 overall points between runs with desktop throttling, inside the default

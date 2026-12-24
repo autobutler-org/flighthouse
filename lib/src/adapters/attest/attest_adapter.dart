@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../model/enums.dart';
 import '../../model/json_decode.dart';
+import '../../model/model_decoders.dart';
 import '../../model/observations.dart';
 import '../../pipeline/fingerprint.dart';
 import '../../result/failure.dart';
@@ -51,6 +52,7 @@ typedef _AttestFinding = ({
   String message,
   String fingerprint,
   String? location,
+  String? helpUrl,
 });
 
 typedef _AttestReport = ({
@@ -71,6 +73,12 @@ String? _locationOf(JsonObject location) =>
       _ => null,
     };
 
+Decoded<String?> _decodeCriterion(Object? json, String path) =>
+    decodeAnyObject(json, path).flatMap(
+      (criterion) =>
+          readOptionalField(criterion, 'understanding', path, decodeWebUrl),
+    );
+
 Decoded<_AttestFinding> _decodeFinding(Object? json, String path) =>
     decodeAnyObject(json, path).flatMap(
       (object) => switch ((
@@ -79,6 +87,9 @@ Decoded<_AttestFinding> _decodeFinding(Object? json, String path) =>
         readField(object, 'message', path, decodeString),
         readField(object, 'fingerprint', path, decodeNonEmptyString),
         readOptionalField(object, 'location', path, decodeAnyObject),
+        object['criterion'] == null
+            ? const Ok<String?, SchemaFailure>(null)
+            : _decodeCriterion(object['criterion'], '$path.criterion'),
       )) {
         (
           Ok(value: final ruleId),
@@ -86,6 +97,7 @@ Decoded<_AttestFinding> _decodeFinding(Object? json, String path) =>
           Ok(value: final message),
           Ok(value: final fingerprint),
           Ok(value: final location),
+          Ok(value: final helpUrl),
         ) =>
           Ok((
             ruleId: ruleId,
@@ -93,6 +105,7 @@ Decoded<_AttestFinding> _decodeFinding(Object? json, String path) =>
             message: message,
             fingerprint: fingerprint,
             location: location == null ? null : _locationOf(location),
+            helpUrl: helpUrl,
           )),
         (
           final ruleId,
@@ -100,8 +113,18 @@ Decoded<_AttestFinding> _decodeFinding(Object? json, String path) =>
           final message,
           final fingerprint,
           final location,
+          final helpUrl,
         ) =>
-          Err(firstError([ruleId, severity, message, fingerprint, location])),
+          Err(
+            firstError([
+              ruleId,
+              severity,
+              message,
+              fingerprint,
+              location,
+              helpUrl,
+            ]),
+          ),
       },
     );
 
@@ -155,6 +178,8 @@ Finding _findingOf(_AttestFinding finding, String route) => (
     final location? => '${finding.message} ($location)',
     null => finding.message,
   },
+  kind: FindingKind.violation,
+  helpUrl: finding.helpUrl,
   metric: null,
 );
 
@@ -195,7 +220,8 @@ int? _majorOf(String version) => int.tryParse(version.split('.').first);
 /// each of its 15 standard rules with no finding on the screen is recorded as
 /// a passed rule outcome; a rule disabled in attest's `RuleConfig` cannot be
 /// told apart and counts as passed. Severities map `error` to serious,
-/// `warning` to moderate, and `info` to info.
+/// `warning` to moderate, and `info` to info. A finding links to its
+/// criterion's `understanding` page when attest names one.
 Result<AdapterOutput, Failure> parseAttest(RawArtifact artifact) {
   AdapterFailure failure(String problem) => AdapterFailure(
     tool: Source.attest.id,

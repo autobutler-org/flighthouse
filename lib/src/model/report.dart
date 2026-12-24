@@ -1,8 +1,11 @@
 import 'enums.dart';
 import 'observations.dart';
 
-/// The schema version this package reads and writes.
-const int currentSchemaVersion = 1;
+/// The schema version this package writes.
+const int currentSchemaVersion = 2;
+
+/// The schema versions this package reads.
+const Set<int> readableSchemaVersions = {1, currentSchemaVersion};
 
 /// Where and how a report was produced.
 final class ReportMetadata {

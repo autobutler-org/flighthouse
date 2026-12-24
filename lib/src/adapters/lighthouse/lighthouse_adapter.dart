@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../config/config.dart';
 import '../../model/enums.dart';
 import '../../model/json_decode.dart';
+import '../../model/model_decoders.dart';
 import '../../model/observations.dart';
 import '../../pipeline/fingerprint.dart';
 import '../../result/failure.dart';
@@ -45,6 +46,7 @@ typedef _AuditRef = ({String id, double weight});
 typedef _Audit = ({
   String id,
   String title,
+  String? helpUrl,
   double? score,
   String mode,
   double? numericValue,
@@ -113,11 +115,20 @@ Decoded<List<String>> _decodeSelectors(Object? json, String path) =>
       },
     );
 
+final _markdownLink = RegExp(r'\]\(([^)\s]+)\)');
+
+String? _firstLink(String markdown) => _markdownLink
+    .allMatches(markdown)
+    .map((match) => match.group(1)!)
+    .where(isWebUrl)
+    .firstOrNull;
+
 Decoded<_Audit> _decodeAudit(Object? json, String path) =>
     decodeAnyObject(json, path).flatMap(
       (object) => switch ((
         readField(object, 'id', path, decodeNonEmptyString),
         readField(object, 'title', path, decodeString),
+        readOptionalField(object, 'description', path, decodeString),
         readField(object, 'score', path, nullable(decodeUnitInterval)),
         readField(object, 'scoreDisplayMode', path, decodeNonEmptyString),
         readOptionalField(object, 'numericValue', path, decodeNumber),
@@ -127,6 +138,7 @@ Decoded<_Audit> _decodeAudit(Object? json, String path) =>
         (
           Ok(value: final id),
           Ok(value: final title),
+          Ok(value: final description),
           Ok(value: final score),
           Ok(value: final mode),
           Ok(value: final numericValue),
@@ -136,6 +148,7 @@ Decoded<_Audit> _decodeAudit(Object? json, String path) =>
           Ok((
             id: id,
             title: title,
+            helpUrl: _firstLink(description ?? ''),
             score: score,
             mode: mode,
             numericValue: numericValue,
@@ -145,6 +158,7 @@ Decoded<_Audit> _decodeAudit(Object? json, String path) =>
         (
           final id,
           final title,
+          final description,
           final score,
           final mode,
           final numericValue,
@@ -155,6 +169,7 @@ Decoded<_Audit> _decodeAudit(Object? json, String path) =>
             firstError([
               id,
               title,
+              description,
               score,
               mode,
               numericValue,
@@ -252,9 +267,19 @@ Result<Metric, String> _metricOf(_Audit audit, double score) => switch ((
   audit.numericValue,
   audit.numericUnit,
 )) {
-  (null, _) => Ok((name: audit.id, value: score, unit: MetricUnit.score)),
+  (null, _) => Ok((
+    name: audit.id,
+    value: score,
+    unit: MetricUnit.score,
+    title: audit.title,
+  )),
   (final double value, final String unit) => switch (_units[unit]) {
-    final metricUnit? => Ok((name: audit.id, value: value, unit: metricUnit)),
+    final metricUnit? => Ok((
+      name: audit.id,
+      value: value,
+      unit: metricUnit,
+      title: audit.title,
+    )),
     null => Err('audit ${audit.id} has untested numericUnit "$unit"'),
   },
   (_, null) => Err('audit ${audit.id} has a numericValue but no numericUnit'),
@@ -282,6 +307,8 @@ List<Finding> _findingsOf(
       route: route,
       target: target,
       message: audit.title,
+      kind: FindingKind.violation,
+      helpUrl: audit.helpUrl,
       metric: metric,
     ),
 ];
@@ -379,7 +406,8 @@ int? _majorOf(String version) => int.tryParse(version.split('.').first);
 /// both keep Lighthouse's audit weight, so scoring them reproduces
 /// Lighthouse's category scores. An audit scoring below the passing line of
 /// [scoreLines] is a finding, one per failing element when Lighthouse names
-/// elements. The route is the
+/// elements. It links to the first web link in the audit's description, and
+/// a measurement is titled with the audit's title. The route is the
 /// requested URL, falling back to the final one. Reports from an untested
 /// major version, reports with a runtime error, positively weighted audit
 /// errors or missing scores, and unknown score modes or units are failures

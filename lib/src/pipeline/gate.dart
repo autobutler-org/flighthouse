@@ -176,12 +176,17 @@ String _selector(String target) {
   }
 }
 
+String _reviewPrefix(FindingKind kind) => switch (kind) {
+  FindingKind.violation => '',
+  FindingKind.needsReview => 'Needs review: ',
+};
+
 /// Renders [violation] as one line for CI output.
 String describeViolation(GateViolation violation) => switch (violation) {
   NewFindingViolation(:final finding) =>
     'new ${finding.severity.id} ${finding.category.id} finding on '
         '${finding.route}: ${finding.rule}${_at(finding.target)}: '
-        '${firstLine(finding.message)}',
+        '${_reviewPrefix(finding.kind)}${firstLine(finding.message)}',
   CategoryScoreDrop(
     :final category,
     :final baseline,

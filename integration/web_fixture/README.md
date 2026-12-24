@@ -62,7 +62,7 @@ separately, and CI calls it as its own step after `make run/web-fixture`:
    by 800, device scale 1, desktop throttling, and kept storage, and the auth backend's log shows `POST /login 200`
    before `GET /account 200`.
 2. [`check_planted.py`](tool/check_planted.py) reads `report.json`. A defect counts as detected when every one of
-   its `sources` reported its rule on its route and category, ignoring "Needs review:" findings. It fails when a
+   its `sources` reported its rule on its route and category, ignoring `needs-review` findings. It fails when a
    `detectable` defect is not detected, and when an undetectable one is reported by any of its sources, which means
    `planted.json` needs updating.
 3. [`check_gate.py`](tool/check_gate.py) exercises `ci`. It writes a baseline with `baseline --update` and expects

@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-NEEDS_REVIEW = "Needs review:"
+NEEDS_REVIEW = "needs-review"
 
 
 def reported(entry, source, findings):
@@ -12,7 +12,7 @@ def reported(entry, source, findings):
         and finding["rule"] == entry["rule"]
         and finding["route"] == entry["route"]
         and finding["category"] == entry["category"]
-        and not finding["message"].startswith(NEEDS_REVIEW)
+        and finding["kind"] != NEEDS_REVIEW
         for finding in findings
     )
 

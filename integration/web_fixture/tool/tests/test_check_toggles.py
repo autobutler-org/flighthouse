@@ -70,7 +70,7 @@ class NewFindingsTest(unittest.TestCase):
         self.assertEqual(actual_keys(new_findings(current, self.known, self.entry["category"])), expected_keys(self.entry))
 
     def test_needs_review_findings_are_not_new(self):
-        current = self.known + [finding("axe", "color-contrast", "/planted", message="Needs review: x")]
+        current = self.known + [finding("axe", "color-contrast", "/planted", kind="needs-review")]
         self.assertEqual(new_findings(current, self.known, self.entry["category"]), [])
 
     def test_an_extra_finding_makes_the_sets_differ(self):

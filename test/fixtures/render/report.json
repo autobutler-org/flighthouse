@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "metadata": {
     "app": "quark",
     "commit": "f49bdf18",
@@ -30,6 +30,8 @@
       "route": "/login",
       "target": "flt-semantics[role=\"button\"]",
       "message": "Elements must meet minimum color contrast ratio thresholds",
+      "kind": "needs-review",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
       "metric": null
     },
     {
@@ -41,10 +43,13 @@
       "route": "/photos",
       "target": null,
       "message": "p90 frame build time exceeds the 16 ms budget",
+      "kind": "violation",
+      "helpUrl": null,
       "metric": {
         "name": "frame_build_time_p90",
         "value": 12.5,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       }
     }
   ],
@@ -74,7 +79,8 @@
       "metric": {
         "name": "largest-contentful-paint",
         "value": 1800.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Largest Contentful Paint"
       },
       "weight": 25.0,
       "toolScore": 0.92
@@ -86,7 +92,8 @@
       "metric": {
         "name": "frame_build_time_p90",
         "value": 12.5,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 10.0,
       "toolScore": null

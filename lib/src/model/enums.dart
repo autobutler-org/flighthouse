@@ -44,6 +44,20 @@ enum Severity {
   final String id;
 }
 
+/// Whether a tool confirmed a finding or left it for a person to decide.
+enum FindingKind {
+  /// The tool confirmed the failure.
+  violation('violation'),
+
+  /// The tool could not decide on its own, so a person has to look.
+  needsReview('needs-review');
+
+  const FindingKind(this.id);
+
+  /// The identifier used in JSON.
+  final String id;
+}
+
 /// The tool that produced a result.
 enum Source {
   /// attest_flutter and attest_cli reports.

@@ -27,7 +27,7 @@ class DetectionTest(unittest.TestCase):
             self.assertFalse(reported(self.label, "axe", [mismatch]), mismatch)
 
     def test_needs_review_finding_is_not_a_detection(self):
-        needs_review = finding("axe", "label", "/planted", message="Needs review: check it")
+        needs_review = finding("axe", "label", "/planted", kind="needs-review")
         self.assertFalse(reported(self.label, "axe", [needs_review]))
 
     def test_detection_needs_every_listed_source(self):
@@ -71,7 +71,7 @@ class ClassifyTest(unittest.TestCase):
 
     def test_undetectable_defect_marked_needs_review_is_not_a_surprise(self):
         findings = self.everything + [
-            finding("axe", "color-contrast", "/planted", message="Needs review: color contrast")
+            finding("axe", "color-contrast", "/planted", kind="needs-review")
         ]
         _, _, surprises = classify(self.planted, findings)
         self.assertEqual(surprises, [])

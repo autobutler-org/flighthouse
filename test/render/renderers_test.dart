@@ -37,6 +37,8 @@ Finding withMessage(Finding finding, String message) => (
   route: finding.route,
   target: finding.target,
   message: message,
+  kind: FindingKind.violation,
+  helpUrl: null,
   metric: finding.metric,
 );
 
@@ -49,6 +51,8 @@ Finding withFingerprint(Finding finding, String seed) => (
   route: finding.route,
   target: finding.target,
   message: finding.message,
+  kind: FindingKind.violation,
+  helpUrl: null,
   metric: finding.metric,
 );
 
@@ -83,6 +87,8 @@ final Finding fixedFinding = (
   route: '/settings',
   target: null,
   message: 'Buttons must have discernible text',
+  kind: FindingKind.violation,
+  helpUrl: null,
   metric: null,
 );
 
@@ -90,7 +96,12 @@ const Measurement insightMeasurement = (
   source: Source.lighthouse,
   category: Category.perf,
   route: '/login',
-  metric: (name: 'cache-insight', value: 0, unit: MetricUnit.score),
+  metric: (
+    name: 'cache-insight',
+    value: 0,
+    unit: MetricUnit.score,
+    title: null,
+  ),
   weight: 0,
   toolScore: 0,
 );
@@ -99,7 +110,12 @@ const Measurement byteMeasurement = (
   source: Source.lighthouse,
   category: Category.perf,
   route: '/login',
-  metric: (name: 'total-byte-weight', value: 1572864, unit: MetricUnit.bytes),
+  metric: (
+    name: 'total-byte-weight',
+    value: 1572864,
+    unit: MetricUnit.bytes,
+    title: null,
+  ),
   weight: 0,
   toolScore: 0.95,
 );
@@ -111,7 +127,7 @@ void main() {
     test('is the canonical JSON, indented, with a trailing newline', () {
       final rendered = renderJson(report);
       expect(rendered, endsWith('}\n'));
-      expect(rendered, contains('\n  "schemaVersion": 1,'));
+      expect(rendered, contains('\n  "schemaVersion": 2,'));
       expect(jsonDecode(rendered), reportToJson(report));
     });
 
@@ -139,7 +155,15 @@ void main() {
         expect(document, isNot(contains('<script')));
         expect(document, isNot(contains('<link')));
         expect(document, isNot(contains('src=')));
-        expect(document, isNot(matches(RegExp('href="(?!#)'))));
+        expect(document, isNot(matches(RegExp('(?<!<a )href="(?!#)'))));
+        expect(
+          document,
+          isNot(
+            matches(
+              RegExp('<a href="(?!#)[^"]*"(?! rel="noopener noreferrer")'),
+            ),
+          ),
+        );
         expect(document, isNot(contains('@import')));
         expect(document, isNot(contains('url(')));
       }
@@ -194,12 +218,36 @@ void main() {
 
     test('groups findings by category and severity', () {
       expect(html, contains('<h3>Accessibility (1)</h3>'));
-      expect(html, contains('<summary>Serious (1)</summary>'));
+      expect(html, contains('<summary>Serious (1, 1 to review)</summary>'));
       expect(html, contains('<h3>Responsiveness (1)</h3>'));
       expect(html, contains('<summary>Moderate (1)</summary>'));
       expect(
         html,
         contains('<p class="detail">frame_build_time_p90: 12.5 ms</p>'),
+      );
+    });
+
+    test('links each finding that has a help URL once', () {
+      expect(RegExp('Learn more').allMatches(html), hasLength(1));
+      expect(
+        html,
+        contains('<a href="${escapeHtml(contrastFinding.helpUrl!)}" '),
+      );
+    });
+
+    test('marks only needs-review findings', () {
+      const badge = '<span class="badge needs-review">Needs review</span>';
+      expect(
+        html,
+        contains('<span class="badge severity-serious">Serious</span> $badge'),
+      );
+      expect(
+        html,
+        isNot(
+          contains(
+            '<span class="badge severity-moderate">Moderate</span> $badge',
+          ),
+        ),
       );
     });
 
@@ -488,7 +536,7 @@ void main() {
           .toList();
       expect(rows, [
         'Cache insight',
-        'Largest contentful paint',
+        'Largest Contentful Paint',
         'Total byte weight',
         'Frame build time p90',
       ]);
@@ -539,23 +587,43 @@ void main() {
 
     test('values read in their unit', () {
       expect(
-        formatValue((name: 'x', value: 512, unit: MetricUnit.bytes)),
+        formatValue((
+          name: 'x',
+          value: 512,
+          unit: MetricUnit.bytes,
+          title: null,
+        )),
         '512 bytes',
       );
       expect(
-        formatValue((name: 'x', value: 2048, unit: MetricUnit.bytes)),
+        formatValue((
+          name: 'x',
+          value: 2048,
+          unit: MetricUnit.bytes,
+          title: null,
+        )),
         '2 KiB',
       );
       expect(
-        formatValue((name: 'x', value: 1, unit: MetricUnit.score)),
+        formatValue((name: 'x', value: 1, unit: MetricUnit.score, title: null)),
         '100 of 100',
       );
       expect(
-        formatValue((name: 'x', value: 100, unit: MetricUnit.count)),
+        formatValue((
+          name: 'x',
+          value: 100,
+          unit: MetricUnit.count,
+          title: null,
+        )),
         '100',
       );
       expect(
-        formatValue((name: 'x', value: 0.25, unit: MetricUnit.ratio)),
+        formatValue((
+          name: 'x',
+          value: 0.25,
+          unit: MetricUnit.ratio,
+          title: null,
+        )),
         '0.25',
       );
     });

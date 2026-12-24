@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "metadata": {
     "app": "web_fixture",
     "commit": "e2e0000",
@@ -29,10 +29,13 @@
       "route": "perf-janky",
       "target": null,
       "message": "17 of 17 frames missed the 16 ms build budget; the average build time was 124.5 ms",
+      "kind": "violation",
+      "helpUrl": null,
       "metric": {
         "name": "average_frame_build_time_millis",
         "value": 124.494,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       }
     },
     {
@@ -44,10 +47,13 @@
       "route": "perf-janky",
       "target": null,
       "message": "1 of 17 frames missed the 16 ms raster budget; the average raster time was 11.0 ms",
+      "kind": "violation",
+      "helpUrl": null,
       "metric": {
         "name": "average_frame_rasterizer_time_millis",
         "value": 11.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       }
     },
     {
@@ -59,10 +65,13 @@
       "route": "perf-control",
       "target": null,
       "message": "1 of 2 frames missed the 16 ms build budget; the average build time was 18.3 ms",
+      "kind": "violation",
+      "helpUrl": null,
       "metric": {
         "name": "average_frame_build_time_millis",
         "value": 18.3,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       }
     },
     {
@@ -74,10 +83,13 @@
       "route": "perf-control",
       "target": null,
       "message": "1 of 2 frames missed the 16 ms raster budget; the average raster time was 24.5 ms",
+      "kind": "violation",
+      "helpUrl": null,
       "metric": {
         "name": "average_frame_rasterizer_time_millis",
         "value": 24.5,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       }
     }
   ],
@@ -90,7 +102,8 @@
       "metric": {
         "name": "90th_percentile_frame_build_time_millis",
         "value": 26.3,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -102,7 +115,8 @@
       "metric": {
         "name": "90th_percentile_frame_rasterizer_time_millis",
         "value": 37.9,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -114,7 +128,8 @@
       "metric": {
         "name": "99th_percentile_frame_build_time_millis",
         "value": 26.3,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -126,7 +141,8 @@
       "metric": {
         "name": "99th_percentile_frame_rasterizer_time_millis",
         "value": 37.9,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -138,7 +154,8 @@
       "metric": {
         "name": "average_frame_build_time_millis",
         "value": 18.3,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -150,7 +167,8 @@
       "metric": {
         "name": "average_frame_rasterizer_time_millis",
         "value": 24.5,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -162,7 +180,8 @@
       "metric": {
         "name": "missed_frame_build_budget_count",
         "value": 1.0,
-        "unit": "count"
+        "unit": "count",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -174,7 +193,8 @@
       "metric": {
         "name": "missed_frame_rasterizer_budget_count",
         "value": 1.0,
-        "unit": "count"
+        "unit": "count",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -186,7 +206,8 @@
       "metric": {
         "name": "worst_frame_build_time_millis",
         "value": 26.3,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -198,7 +219,8 @@
       "metric": {
         "name": "worst_frame_rasterizer_time_millis",
         "value": 37.9,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -210,7 +232,8 @@
       "metric": {
         "name": "90th_percentile_frame_build_time_millis",
         "value": 126.601,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -222,7 +245,8 @@
       "metric": {
         "name": "90th_percentile_frame_rasterizer_time_millis",
         "value": 12.6,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -234,7 +258,8 @@
       "metric": {
         "name": "99th_percentile_frame_build_time_millis",
         "value": 143.199,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -246,7 +271,8 @@
       "metric": {
         "name": "99th_percentile_frame_rasterizer_time_millis",
         "value": 20.8,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -258,7 +284,8 @@
       "metric": {
         "name": "average_frame_build_time_millis",
         "value": 124.494,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -270,7 +297,8 @@
       "metric": {
         "name": "average_frame_rasterizer_time_millis",
         "value": 11.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -282,7 +310,8 @@
       "metric": {
         "name": "missed_frame_build_budget_count",
         "value": 17.0,
-        "unit": "count"
+        "unit": "count",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -294,7 +323,8 @@
       "metric": {
         "name": "missed_frame_rasterizer_budget_count",
         "value": 1.0,
-        "unit": "count"
+        "unit": "count",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -306,7 +336,8 @@
       "metric": {
         "name": "worst_frame_build_time_millis",
         "value": 143.199,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null
@@ -318,7 +349,8 @@
       "metric": {
         "name": "worst_frame_rasterizer_time_millis",
         "value": 20.8,
-        "unit": "ms"
+        "unit": "ms",
+        "title": null
       },
       "weight": 1.0,
       "toolScore": null

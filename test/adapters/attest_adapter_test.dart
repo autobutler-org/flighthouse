@@ -57,6 +57,16 @@ void main() {
       expect(targets, contains('57308ae3ce70200c'));
     });
 
+    test('findings link to the page that explains their criterion', () {
+      final contrast = output.findings.firstWhere(
+        (finding) => finding.rule == 'attest/contrast',
+      );
+      expect(
+        contrast.helpUrl,
+        'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html',
+      );
+    });
+
     test('messages carry the source location', () {
       final finding = output.findings.singleWhere(
         (finding) => finding.rule == 'attest/interactive-name',

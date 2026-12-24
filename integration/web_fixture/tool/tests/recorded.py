@@ -26,7 +26,7 @@ def e2e_report():
     return load(ROOT / "test" / "fixtures" / "e2e" / "expected" / "report.json")
 
 
-def finding(source, rule, route, category="a11y", message="a defect", fingerprint=None):
+def finding(source, rule, route, category="a11y", message="a defect", kind="violation", fingerprint=None):
     return {
         "fingerprint": fingerprint or f"{source}:{rule}:{route}:{message}",
         "source": source,
@@ -34,6 +34,7 @@ def finding(source, rule, route, category="a11y", message="a defect", fingerprin
         "rule": rule,
         "route": route,
         "message": message,
+        "kind": kind,
     }
 
 

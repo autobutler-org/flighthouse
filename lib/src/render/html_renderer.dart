@@ -274,8 +274,17 @@ String _fixedFindingId(String fingerprint) => escapeHtml('fixed-$fingerprint');
 String _severityBadge(Severity severity) =>
     '<span class="badge severity-${severity.id}">${severityTitle(severity)}</span>';
 
+const _needsReviewBadge =
+    '<span class="badge needs-review">Needs review</span>';
+
+String _kindBadge(FindingKind kind) => switch (kind) {
+  FindingKind.violation => '',
+  FindingKind.needsReview => ' $_needsReviewBadge',
+};
+
 typedef _ChangedFinding = ({
   Severity severity,
+  FindingKind kind,
   _Location location,
   String targetId,
   String? message,
@@ -292,7 +301,7 @@ String _changedFindings(String title, List<_ChangedFinding> findings) =>
     ? ''
     : '<details open><summary>$title (${findings.length})</summary>'
           '<ul class="changed">${[
-            for (final (:severity, :location, :targetId, :message) in [...findings]..sort(_mostSevereFirst)) '<li>${_severityBadge(severity)} '
+            for (final (:severity, :kind, :location, :targetId, :message) in [...findings]..sort(_mostSevereFirst)) '<li>${_severityBadge(severity)}${_kindBadge(kind)} '
                   '<a href="#$targetId"><code>${escapeHtml(location.rule)}</code> on <code>${escapeHtml(location.route)}</code></a>'
                   '${message == null ? '' : ': ${escapeHtml(message)}'}</li>',
           ].join()}</ul></details>';
@@ -312,8 +321,8 @@ String _diffSection(BaselineDiff diff) =>
     '<dt>Fixed</dt><dd>In the baseline and no longer found.</dd>'
     '<dt>Unchanged</dt><dd>In the baseline and still found.</dd>'
     '</dl>'
-    '${_changedFindings('New findings', [for (final finding in diff.newFindings) (severity: finding.severity, location: _locationOf(finding), targetId: _findingId(finding.fingerprint), message: firstLine(finding.message))])}'
-    '${_changedFindings('Fixed findings', [for (final finding in diff.fixedFindings) (severity: finding.severity, location: (route: finding.route, rule: finding.rule, fingerprint: finding.fingerprint), targetId: _fixedFindingId(finding.fingerprint), message: null)])}'
+    '${_changedFindings('New findings', [for (final finding in diff.newFindings) (severity: finding.severity, kind: finding.kind, location: _locationOf(finding), targetId: _findingId(finding.fingerprint), message: firstLine(finding.message))])}'
+    '${_changedFindings('Fixed findings', [for (final finding in diff.fixedFindings) (severity: finding.severity, kind: FindingKind.violation, location: (route: finding.route, rule: finding.rule, fingerprint: finding.fingerprint), targetId: _fixedFindingId(finding.fingerprint), message: null)])}'
     '${_tableWrap('Score changes', '<table><caption>Score changes</caption>'
         '<thead><tr><th scope="col">Score</th><th scope="col">Baseline to now</th></tr></thead>'
         '<tbody>'
@@ -353,10 +362,29 @@ String _targetDetail(String? target) => switch (target) {
   null => '',
 };
 
+String _helpLink(Finding finding) => switch (finding.helpUrl) {
+  final url? =>
+    '<p class="detail"><a href="${escapeHtml(url)}" rel="noopener noreferrer">Learn more'
+        '<span class="visually-hidden"> about ${escapeHtml(finding.rule)}</span></a></p>',
+  null => '',
+};
+
+String _severitySummary(Severity severity, List<Finding> findings) {
+  final toReview = findings
+      .where((finding) => finding.kind == FindingKind.needsReview)
+      .length;
+  final counts = [
+    '${findings.length}',
+    if (toReview > 0) '$toReview to review',
+  ].join(', ');
+  return '${severityTitle(severity)} ($counts)';
+}
+
 String _findingItem(Finding finding, bool isNew) =>
     '<li class="finding" id="${_findingId(finding.fingerprint)}">'
     '<p class="finding-head">'
     '${_severityBadge(finding.severity)}'
+    '${_kindBadge(finding.kind)}'
     '${isNew ? ' <span class="badge new">New</span>' : ''}'
     ' <code>${escapeHtml(finding.rule)}</code> on <code>${escapeHtml(finding.route)}</code>'
     ' <span class="source">from ${escapeHtml(finding.source.id)}</span>'
@@ -367,6 +395,7 @@ String _findingItem(Finding finding, bool isNew) =>
       final metric? => '<p class="detail">${escapeHtml(metric.name)}: ${formatValue(metric)}</p>',
       null => '',
     }}'
+    '${_helpLink(finding)}'
     '</li>';
 
 String _findingsSection(List<Finding> findings, Set<String> newFingerprints) {
@@ -400,14 +429,13 @@ String _findingsSection(List<Finding> findings, Set<String> newFingerprints) {
       '<h2 id="findings-heading">Findings</h2>'
       '<p class="note">Each finding names the rule that failed, the route it '
       'failed on, and the tool that reported it.'
-      '${findings.any((finding) => finding.source == Source.axe) ? ' A message that starts with &quot;Needs review&quot; is a check axe '
-                'could not decide on its own, so a person has to look at it. '
-                'Needs-review results are listed here but do not lower the '
-                'score.' : ''}</p>'
+      '${findings.any((finding) => finding.kind == FindingKind.needsReview) ? ' A finding marked $_needsReviewBadge is a check the tool could '
+                'not decide on its own, so a person has to look at it. These '
+                'are listed here but do not lower the score.' : ''}</p>'
       '${[
         for (final group in byCategory) '<h3>${categoryTitle(group.category)} (${group.bySeverity.fold<int>(0, (sum, severity) => sum + severity.findings.length)})</h3>'
               '${[
-                for (final severityGroup in group.bySeverity) '<details open><summary>${severityTitle(severityGroup.severity)} (${severityGroup.findings.length})</summary>'
+                for (final severityGroup in group.bySeverity) '<details open><summary>${_severitySummary(severityGroup.severity, severityGroup.findings)}</summary>'
                       '<ul class="findings">${[for (final finding in severityGroup.findings) _findingItem(finding, newFingerprints.contains(finding.fingerprint))].join()}</ul>'
                       '</details>',
               ].join()}',
@@ -458,7 +486,7 @@ String _measurementsSection(
           '<th scope="col">Metric</th><th scope="col">Route</th>'
           '<th scope="col">Value</th><th scope="col">Score</th>'
           '</tr></thead><tbody>'
-          '${[for (final (:measurement, :score) in scored) '<tr><td>${escapeHtml(metricTitle(measurement.metric.name))}<br><code>${escapeHtml(measurement.metric.name)}</code></td>'
+          '${[for (final (:measurement, :score) in scored) '<tr><td>${escapeHtml(measurement.metric.title ?? metricTitle(measurement.metric.name))}<br><code>${escapeHtml(measurement.metric.name)}</code></td>'
                 '<td><code>${escapeHtml(measurement.route)}</code></td>'
                 '<td>${formatValue(measurement.metric)}</td>'
                 '<td>${switch (score) {
@@ -528,6 +556,7 @@ a{color:inherit}
 .message-detail{margin:.25rem 0;white-space:pre-wrap;overflow-wrap:anywhere;font:.85em/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
 .badge{display:inline-block;padding:0 8px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid currentColor}
 .severity-critical,.severity-serious{color:var(--fail)}.severity-moderate{color:var(--average)}.severity-minor,.severity-info{color:var(--none)}
+.needs-review{color:var(--average);border-style:dashed}
 .new{color:var(--fg);background:var(--panel)}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media print{:root{$_lightTheme}header,main,footer{max-width:none}details{background:none;padding:0}details::details-content{content-visibility:visible;display:block;block-size:auto}.table-wrap{overflow:visible}.finding,tr{break-inside:avoid}}

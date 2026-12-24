@@ -26,7 +26,7 @@ Measurement measured(
   source: Source.lighthouse,
   category: category,
   route: '/login',
-  metric: (name: name, value: value, unit: MetricUnit.ms),
+  metric: (name: name, value: value, unit: MetricUnit.ms, title: null),
   weight: weight,
   toolScore: toolScore,
 );
