@@ -60,7 +60,7 @@ void main() {
         describe(
           const MissingToolFailure(
             tool: 'Lighthouse',
-            installHint: 'npm install -g lighthouse',
+            installHint: 'Install it with: npm install -g lighthouse',
           ),
         ),
         'Lighthouse not found. Install it with: npm install -g lighthouse',
@@ -149,7 +149,7 @@ void main() {
     test('toString is the description', () {
       const failure = MissingToolFailure(
         tool: 'Chrome',
-        installHint: 'see https://www.google.com/chrome/',
+        installHint: 'See https://www.google.com/chrome/',
       );
       expect(failure.toString(), describe(failure));
     });

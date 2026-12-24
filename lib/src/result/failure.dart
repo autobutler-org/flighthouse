@@ -72,13 +72,13 @@ final class AdapterFailure extends Failure {
 
 /// An external tool flighthouse needs is not installed.
 final class MissingToolFailure extends Failure {
-  /// [tool] is missing; [installHint] says how to install it.
+  /// [tool] is missing; [installHint] says how to fix that.
   const MissingToolFailure({required this.tool, required this.installHint});
 
   /// The missing tool, such as `Lighthouse`.
   final String tool;
 
-  /// A command or instruction that installs it.
+  /// What to do about it, as a sentence that follows `<tool> not found.`
   final String installHint;
 }
 
@@ -150,7 +150,7 @@ String describe(Failure failure) => switch (failure) {
   AdapterFailure(:final tool, :final artifactPath, :final problem) =>
     '$tool: $artifactPath: ${firstLine(problem)}',
   MissingToolFailure(:final tool, :final installHint) =>
-    '$tool not found. Install it with: $installHint',
+    '$tool not found. $installHint',
   IoFailure(:final operation, :final path, :final reason) =>
     'could not $operation $path: ${firstLine(reason)}',
   ProcessFailure(:final command, :final exitCode, :final stderr) =>

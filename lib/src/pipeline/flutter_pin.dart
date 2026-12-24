@@ -73,7 +73,7 @@ Result<void, Failure> checkFlutterPin({
               'Flutter $pinned (pinned by $pubspecPath; flutter on PATH is '
               '$found)',
           installHint:
-              'follow https://docs.flutter.dev/install/archive to get Flutter '
+              'Follow https://docs.flutter.dev/install/archive to get Flutter '
               '$pinned and put its bin directory first on PATH',
         ),
       );

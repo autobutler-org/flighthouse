@@ -72,8 +72,8 @@ void main() {
         expect(failure, isA<MissingToolFailure>());
         expect(
           describe(failure),
-          'Node.js not found. Install it with: https://nodejs.org (Node.js 22 '
-          'is required to run Lighthouse; install it and put node on PATH)',
+          'Node.js not found. Node.js 22 is required to run Lighthouse; '
+          'install it from https://nodejs.org and put node on PATH',
         );
       },
     );
@@ -97,8 +97,11 @@ void main() {
 
   test('a missing custom build command names that command', () {
     final failure = missingBuildTool('make');
-    expect(describe(failure), contains('make not found'));
-    expect(describe(failure), contains('web.build.command'));
+    expect(
+      describe(failure),
+      'make not found. Install it and put it on PATH, or change '
+      'web.build.command to a command that is installed',
+    );
   });
 
   test('Chrome acquisition hints name unzip and shared libraries', () {

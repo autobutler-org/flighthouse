@@ -156,7 +156,7 @@ void main() {
       run.err,
       'config: ${workspace.path('flighthouse.yaml')}: not found; create '
       'flighthouse.yaml in ${workspace.root.path} '
-      '(see docs/quickstart-web.md#configure)\n',
+      '(see https://github.com/autobutler-org/flighthouse/blob/v9.9.9/docs/quickstart-web.md#configure)\n',
     );
   });
 
@@ -179,7 +179,7 @@ void main() {
       'config: ${p.join(Directory.current.path, 'no-such-dir', 'flighthouse.yaml')}: '
           'not found; create flighthouse.yaml in '
           '${p.join(Directory.current.path, 'no-such-dir')} '
-          '(see docs/quickstart-web.md#configure)\n',
+          '(see https://github.com/autobutler-org/flighthouse/blob/v9.9.9/docs/quickstart-web.md#configure)\n',
     );
   });
 
@@ -193,7 +193,12 @@ void main() {
         'config: later (line 2, column 1): not supported by flighthouse 9.9.9, ',
       ),
     );
-    expect(run.err, contains('docs/quickstart-web.md#install-flighthouse'));
+    expect(
+      run.err,
+      contains(
+        'https://github.com/autobutler-org/flighthouse/blob/main/docs/quickstart-web.md#install-flighthouse',
+      ),
+    );
   });
 
   test('an invalid config names the key and exits 2', () async {
