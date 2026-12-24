@@ -6,6 +6,8 @@ import '../model/enums.dart';
 import '../model/observations.dart';
 import '../model/report.dart';
 import '../pipeline/diff.dart';
+import '../pipeline/gate.dart';
+import '../result/failure.dart';
 
 const _escape = HtmlEscape();
 
@@ -26,8 +28,6 @@ String severityTitle(Severity severity) => switch (severity) {
   Severity.minor => 'Minor',
   Severity.info => 'Info',
 };
-
-int displayScore(double score) => (score * 100).round();
 
 String scoreBand(double? score) => switch (score) {
   null => 'none',
@@ -99,7 +99,7 @@ String formatValue(Metric metric) => switch (metric.unit) {
   MetricUnit.ms => '${formatNumber(metric.value)} ms',
   MetricUnit.bytes => _formatBytes(metric.value),
   MetricUnit.count || MetricUnit.ratio => formatNumber(metric.value),
-  MetricUnit.score => '${displayScore(metric.value)} of 100',
+  MetricUnit.score => '${formatScore(metric.value)} of 100',
 };
 
 String metricTitle(String name) {
@@ -147,10 +147,6 @@ const _gaugeRadius = 52.0;
 const _gaugeCircumference = 2 * math.pi * _gaugeRadius;
 
 String gauge(String label, double? score) {
-  final shown = switch (score) {
-    final value? => '${displayScore(value)}',
-    null => 'n/a',
-  };
   final arc = switch (score) {
     final value? =>
       '<circle class="gauge-arc" cx="60" cy="60" r="$_gaugeRadius" '
@@ -166,7 +162,7 @@ String gauge(String label, double? score) {
       '$arc</svg>'
       '<span class="gauge-score">'
       '<span class="visually-hidden">${escapeHtml(label)} score: </span>'
-      '$shown</span></div>'
+      '${formatScore(score)}</span></div>'
       '<span class="gauge-label" aria-hidden="true">${escapeHtml(label)}</span>'
       '</li>';
 }
@@ -246,28 +242,60 @@ String _scoresSection(Report report) {
       'categories that were measured.</p>'
       '<ul class="bands">'
       '<li><span class="badge band-pass">90 to 100</span> good</li>'
-      '<li><span class="badge band-average">50 to 89</span> needs improvement</li>'
-      '<li><span class="badge band-fail">0 to 49</span> poor</li>'
+      '<li><span class="badge band-average">50 to under 90</span> needs improvement</li>'
+      '<li><span class="badge band-fail">0 to under 50</span> poor</li>'
       '</ul>'
       '${_categoryLegend(sources)}'
       '${_sourceLegend(report.metadata.toolVersions, sources)}'
       '</section>';
 }
 
+double _shownPoints(double score) => double.parse(formatScore(score));
+
 String _change(ScoreChange change) => switch (change) {
   (baseline: final double before, current: final double after) =>
-    '${displayScore(before)} to ${displayScore(after)} '
-        '(${switch (displayScore(after) - displayScore(before)) {
+    '${formatScore(before)} to ${formatScore(after)} '
+        '(${switch (_shownPoints(after) - _shownPoints(before)) {
           0 => 'no change',
-          final delta when delta > 0 => '+$delta',
-          final delta => '$delta',
+          final delta when delta > 0 => '+${formatPoints(delta)}',
+          final delta => formatPoints(delta),
         }})',
   (baseline: final double before, current: null) =>
-    '${displayScore(before)} to not measured',
+    '${formatScore(before)} to not measured',
   (baseline: null, current: final double after) =>
-    'not measured to ${displayScore(after)}',
+    'not measured to ${formatScore(after)}',
   (baseline: null, current: null) => 'not measured',
 };
+
+String _findingId(String fingerprint) => escapeHtml('finding-$fingerprint');
+
+String _fixedFindingId(String fingerprint) => escapeHtml('fixed-$fingerprint');
+
+String _severityBadge(Severity severity) =>
+    '<span class="badge severity-${severity.id}">${severityTitle(severity)}</span>';
+
+typedef _ChangedFinding = ({
+  Severity severity,
+  _Location location,
+  String targetId,
+  String? message,
+});
+
+int _mostSevereFirst(_ChangedFinding left, _ChangedFinding right) =>
+    switch (left.severity.index.compareTo(right.severity.index)) {
+      0 => _byLocation(left.location, right.location),
+      final bySeverity => bySeverity,
+    };
+
+String _changedFindings(String title, List<_ChangedFinding> findings) =>
+    findings.isEmpty
+    ? ''
+    : '<details open><summary>$title (${findings.length})</summary>'
+          '<ul class="changed">${[
+            for (final (:severity, :location, :targetId, :message) in [...findings]..sort(_mostSevereFirst)) '<li>${_severityBadge(severity)} '
+                  '<a href="#$targetId"><code>${escapeHtml(location.rule)}</code> on <code>${escapeHtml(location.route)}</code></a>'
+                  '${message == null ? '' : ': ${escapeHtml(message)}'}</li>',
+          ].join()}</ul></details>';
 
 String _diffSection(BaselineDiff diff) =>
     '<section aria-labelledby="baseline-heading">'
@@ -284,6 +312,8 @@ String _diffSection(BaselineDiff diff) =>
     '<dt>Fixed</dt><dd>In the baseline and no longer found.</dd>'
     '<dt>Unchanged</dt><dd>In the baseline and still found.</dd>'
     '</dl>'
+    '${_changedFindings('New findings', [for (final finding in diff.newFindings) (severity: finding.severity, location: _locationOf(finding), targetId: _findingId(finding.fingerprint), message: firstLine(finding.message))])}'
+    '${_changedFindings('Fixed findings', [for (final finding in diff.fixedFindings) (severity: finding.severity, location: (route: finding.route, rule: finding.rule, fingerprint: finding.fingerprint), targetId: _fixedFindingId(finding.fingerprint), message: null)])}'
     '${_tableWrap('Score changes', '<table><caption>Score changes</caption>'
         '<thead><tr><th scope="col">Score</th><th scope="col">Baseline to now</th></tr></thead>'
         '<tbody>'
@@ -292,7 +322,15 @@ String _diffSection(BaselineDiff diff) =>
         '</tbody></table>')}'
     '</section>';
 
-int _byLocation(Finding left, Finding right) => switch ((
+typedef _Location = ({String route, String rule, String fingerprint});
+
+_Location _locationOf(Finding finding) => (
+  route: finding.route,
+  rule: finding.rule,
+  fingerprint: finding.fingerprint,
+);
+
+int _byLocation(_Location left, _Location right) => switch ((
   left.route.compareTo(right.route),
   left.rule.compareTo(right.rule),
 )) {
@@ -309,19 +347,22 @@ String _message(String message) {
       '${escapeHtml(message.substring(lineBreak + 1))}</pre>';
 }
 
+String _targetDetail(String? target) => switch (target) {
+  final value? =>
+    '<p class="detail">Target: <code>${escapeHtml(value)}</code></p>',
+  null => '',
+};
+
 String _findingItem(Finding finding, bool isNew) =>
-    '<li class="finding">'
+    '<li class="finding" id="${_findingId(finding.fingerprint)}">'
     '<p class="finding-head">'
-    '<span class="badge severity-${finding.severity.id}">${severityTitle(finding.severity)}</span>'
+    '${_severityBadge(finding.severity)}'
     '${isNew ? ' <span class="badge new">New</span>' : ''}'
     ' <code>${escapeHtml(finding.rule)}</code> on <code>${escapeHtml(finding.route)}</code>'
     ' <span class="source">from ${escapeHtml(finding.source.id)}</span>'
     '</p>'
     '${_message(finding.message)}'
-    '${switch (finding.target) {
-      final target? => '<p class="detail">Target: <code>${escapeHtml(target)}</code></p>',
-      null => '',
-    }}'
+    '${_targetDetail(finding.target)}'
     '${switch (finding.metric) {
       final metric? => '<p class="detail">${escapeHtml(metric.name)}: ${formatValue(metric)}</p>',
       null => '',
@@ -341,12 +382,16 @@ String _findingsSection(List<Finding> findings, Set<String> newFingerprints) {
           for (final severity in Severity.values)
             (
               severity: severity,
-              findings: [
-                for (final finding in findings)
-                  if (finding.category == category &&
-                      finding.severity == severity)
-                    finding,
-              ]..sort(_byLocation),
+              findings:
+                  [
+                    for (final finding in findings)
+                      if (finding.category == category &&
+                          finding.severity == severity)
+                        finding,
+                  ]..sort(
+                    (left, right) =>
+                        _byLocation(_locationOf(left), _locationOf(right)),
+                  ),
             ),
         ].where((group) => group.findings.isNotEmpty).toList(),
       ),
@@ -374,7 +419,7 @@ String _fixedSection(List<BaselineFinding> fixed) => fixed.isEmpty
     ? ''
     : '<section aria-labelledby="fixed-heading">'
           '<h2 id="fixed-heading">Fixed since the baseline (${fixed.length})</h2>'
-          '<ul class="fixed">${[for (final finding in fixed) '<li><code>${escapeHtml(finding.rule)}</code> on <code>${escapeHtml(finding.route)}</code> <span class="source">from ${escapeHtml(finding.source.id)}</span></li>'].join()}</ul>'
+          '<ul class="fixed">${[for (final finding in fixed) '<li class="finding" id="${_fixedFindingId(finding.fingerprint)}"><p class="finding-head">${_severityBadge(finding.severity)} <code>${escapeHtml(finding.rule)}</code> on <code>${escapeHtml(finding.route)}</code> <span class="source">from ${escapeHtml(finding.source.id)}</span></p>${_targetDetail(finding.target)}</li>'].join()}</ul>'
           '<p class="note">Run <code>flighthouse baseline --update</code> to accept these fixes into the baseline.</p>'
           '</section>';
 
@@ -417,7 +462,7 @@ String _measurementsSection(
                 '<td><code>${escapeHtml(measurement.route)}</code></td>'
                 '<td>${formatValue(measurement.metric)}</td>'
                 '<td>${switch (score) {
-                  final value? => '${displayScore(value)}',
+                  final value? => formatScore(value),
                   null => 'not scored',
                 }}</td></tr>'].join()}'
           '</tbody></table>')}</details></section>';
@@ -474,9 +519,12 @@ caption{text-align:left;font-weight:600;padding-bottom:.25rem}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 details{margin:.5rem 0;background:var(--panel);border-radius:8px;padding:8px 12px}
 summary{cursor:pointer;font-weight:600}
-.findings,.fixed{padding-left:0;list-style:none}
+.findings,.fixed,.changed{padding-left:0;list-style:none}
 .finding{border-top:1px solid var(--line);padding:8px 0}
 .finding p{margin:.25rem 0}
+.finding:target{outline:2px solid currentColor;outline-offset:4px}
+.changed li{padding:4px 0;overflow-wrap:anywhere}
+a{color:inherit}
 .message-detail{margin:.25rem 0;white-space:pre-wrap;overflow-wrap:anywhere;font:.85em/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
 .badge{display:inline-block;padding:0 8px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid currentColor}
 .severity-critical,.severity-serious{color:var(--fail)}.severity-moderate{color:var(--average)}.severity-minor,.severity-info{color:var(--none)}

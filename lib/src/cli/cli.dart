@@ -85,11 +85,6 @@ String _resolve(_Context context, String path) =>
 String _rawDir(_Context context, Source source) =>
     p.join(context.reportDir, 'raw', source.id);
 
-String formatScore(double? score) => switch (score) {
-  final value? => formatPoints(value * 100),
-  null => 'n/a',
-};
-
 String summaryLine(Report report) => [
   '${report.metadata.app}: overall ${formatScore(report.scores.overall)}',
   for (final MapEntry(:key, :value) in report.scores.categories.entries)

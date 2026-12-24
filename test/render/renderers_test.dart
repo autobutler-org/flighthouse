@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flighthouse/flighthouse.dart';
 import 'package:flighthouse/src/render/html_renderer.dart'
     show
-        displayScore,
         escapeHtml,
         formatNumber,
         formatValue,
@@ -41,16 +40,39 @@ Finding withMessage(Finding finding, String message) => (
   metric: finding.metric,
 );
 
-BaselineDiff sampleDiff(Report report) {
-  final baseline = baselineOf(
-    sampleReport(findings: [slowFrameFinding, fixedFinding]),
-  );
-  return diffAgainstBaseline(
-    report,
-    baseline,
-    baselinePath: 'flighthouse-baseline.json',
-  ).fold((diff) => diff, (failure) => fail('$failure'));
-}
+Finding withFingerprint(Finding finding, String seed) => (
+  fingerprint: fingerprintOf(seed),
+  source: finding.source,
+  category: finding.category,
+  severity: finding.severity,
+  rule: finding.rule,
+  route: finding.route,
+  target: finding.target,
+  message: finding.message,
+  metric: finding.metric,
+);
+
+BaselineDiff diffOf(Report current, Report accepted) => diffAgainstBaseline(
+  current,
+  baselineOf(accepted),
+  baselinePath: 'flighthouse-baseline.json',
+).fold((diff) => diff, (failure) => fail('$failure'));
+
+BaselineDiff sampleDiff(Report report) =>
+    diffOf(report, sampleReport(findings: [slowFrameFinding, fixedFinding]));
+
+Report reportScoring(double perf) => Report(
+  metadata: sampleMetadata(),
+  scores: Scores(categories: {Category.perf: perf}, overall: perf),
+  findings: const [],
+  ruleOutcomes: const [],
+  measurements: const [],
+);
+
+String comparisonSection(String document) => document
+    .split('<section aria-labelledby="baseline-heading">')[1]
+    .split('</section>')
+    .first;
 
 final Finding fixedFinding = (
   fingerprint: fingerprintOf('fixed-label'),
@@ -117,7 +139,7 @@ void main() {
         expect(document, isNot(contains('<script')));
         expect(document, isNot(contains('<link')));
         expect(document, isNot(contains('src=')));
-        expect(document, isNot(contains('href=')));
+        expect(document, isNot(matches(RegExp('href="(?!#)'))));
         expect(document, isNot(contains('@import')));
         expect(document, isNot(contains('url(')));
       }
@@ -207,6 +229,156 @@ void main() {
       );
     });
 
+    test('links every new and fixed finding to its full entry', () {
+      final newFindings = [
+        contrastFinding,
+        withFingerprint(contrastFinding, 'second-contrast'),
+        withFingerprint(
+          withMessage(slowFrameFinding, 'Slow <b>frames</b>\nand details'),
+          'slow-scroll',
+        ),
+      ];
+      final fixed = [
+        fixedFinding,
+        withFingerprint(fixedFinding, 'second-fixed-label'),
+      ];
+      final current = sampleReport(
+        findings: [slowFrameFinding, ...newFindings],
+      );
+      final document = renderHtml(
+        current,
+        diff: diffOf(
+          current,
+          sampleReport(findings: [slowFrameFinding, ...fixed]),
+        ),
+        measurementScoreOf: scoreWithoutConfig,
+      );
+      final targets = [
+        for (final match in RegExp(
+          'href="#([^"]*)"',
+        ).allMatches(comparisonSection(document)))
+          match.group(1)!,
+      ];
+      final ids = [
+        for (final match in RegExp(' id="([^"]*)"').allMatches(document))
+          match.group(1)!,
+      ];
+      expect(
+        targets,
+        unorderedEquals([
+          for (final finding in newFindings) 'finding-${finding.fingerprint}',
+          for (final finding in fixed) 'fixed-${finding.fingerprint}',
+        ]),
+      );
+      expect(ids.toSet(), hasLength(ids.length));
+      expect(ids, containsAll(targets));
+      expect(
+        comparisonSection(document),
+        contains(
+          '<li><span class="badge severity-moderate">Moderate</span> '
+          '<a href="#finding-${fingerprintOf('slow-scroll')}">'
+          '<code>frame-budget</code> on '
+          '<code>${escapeHtml('/photos')}</code></a>: '
+          '${escapeHtml('Slow <b>frames</b>')}</li>',
+        ),
+      );
+    });
+
+    test('lists the most severe new findings first', () {
+      final critical = withFingerprint(fixedFinding, 'new-critical');
+      final current = sampleReport(
+        findings: [slowFrameFinding, contrastFinding, critical],
+      );
+      final section = comparisonSection(
+        renderHtml(
+          current,
+          diff: diffOf(current, sampleReport(findings: const [])),
+          measurementScoreOf: scoreWithoutConfig,
+        ),
+      );
+      expect(
+        [
+          for (final match in RegExp(
+            'href="#finding-([^"]*)"',
+          ).allMatches(section))
+            match.group(1),
+        ],
+        [
+          critical.fingerprint,
+          contrastFinding.fingerprint,
+          slowFrameFinding.fingerprint,
+        ],
+      );
+    });
+
+    test('lists nothing when no finding is new or fixed', () {
+      final section = comparisonSection(
+        renderHtml(
+          report,
+          diff: diffOf(report, report),
+          measurementScoreOf: scoreWithoutConfig,
+        ),
+      );
+      expect(section, isNot(contains('href=')));
+      expect(section, isNot(contains('<details')));
+    });
+
+    test('shows the scores that the gate prints', () {
+      final current = reportScoring(0.67689);
+      final diff = diffOf(current, reportScoring(0.9));
+      final document = renderHtml(
+        current,
+        diff: diff,
+        measurementScoreOf: scoreWithoutConfig,
+      );
+      expect(
+        evaluateGate(
+          diff,
+          GateConfig(
+            minSeverity: Severity.minor,
+            overallMaxDrop: 2,
+            categoryMaxDrop: const {},
+          ),
+        ).map(describeViolation),
+        contains(startsWith('perf score dropped from 90 to 67.7,')),
+      );
+      expect(
+        document,
+        contains(
+          '<tr><th scope="row">Performance</th><td>90 to 67.7 (-22.3)</td></tr>',
+        ),
+      );
+      expect(
+        document,
+        contains(
+          '<span class="visually-hidden">Performance score: </span>67.7</span>',
+        ),
+      );
+    });
+
+    test('has the sections the quickstart lists', () {
+      final quickstart = File('docs/quickstart-web.md').readAsStringSync();
+      final listed = quickstart
+          .split('has these sections:\n\n')[1]
+          .split('\n\n')
+          .first;
+      expect(
+        [
+          for (final match in RegExp(
+            r'^- \*\*(.+?)\*\*',
+            multiLine: true,
+          ).allMatches(listed))
+            match.group(1),
+        ],
+        [
+          for (final match in RegExp(
+            '<h2[^>]*>([^<]*)</h2>',
+          ).allMatches(withDiff))
+            match.group(1)!.replaceFirst(RegExp(r' \(\d+\)$'), ''),
+        ],
+      );
+    });
+
     test('does not depend on finding order', () {
       expect(
         renderHtml(
@@ -255,9 +427,12 @@ void main() {
       expect(html, contains('<span class="badge band-pass">90 to 100</span>'));
       expect(
         html,
-        contains('<span class="badge band-average">50 to 89</span>'),
+        contains('<span class="badge band-average">50 to under 90</span>'),
       );
-      expect(html, contains('<span class="badge band-fail">0 to 49</span>'));
+      expect(
+        html,
+        contains('<span class="badge band-fail">0 to under 50</span>'),
+      );
       expect(
         html,
         contains(
@@ -352,12 +527,6 @@ void main() {
       expect(scoreBand(0.5), 'average');
       expect(scoreBand(0.49), 'fail');
       expect(scoreBand(null), 'none');
-    });
-
-    test('scores display as rounded points', () {
-      expect(displayScore(0.924), 92);
-      expect(displayScore(0.926), 93);
-      expect(displayScore(1), 100);
     });
 
     test('numbers group thousands and drop trailing zeros', () {
