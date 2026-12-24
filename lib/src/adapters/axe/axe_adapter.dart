@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../model/enums.dart';
 import '../../model/json_decode.dart';
+import '../../model/model_decoders.dart';
 import '../../model/observations.dart';
 import '../../pipeline/fingerprint.dart';
 import '../../result/failure.dart';
@@ -33,7 +34,13 @@ typedef _Node = ({
   String? failureSummary,
 });
 
-typedef _Rule = ({String id, Severity? impact, String help, List<_Node> nodes});
+typedef _Rule = ({
+  String id,
+  Severity? impact,
+  String help,
+  String? helpUrl,
+  List<_Node> nodes,
+});
 
 typedef _Axe = ({
   String version,
@@ -221,25 +228,27 @@ Decoded<_Rule> _decodeRule(
     readField(object, 'id', path, decodeNonEmptyString),
     readField(object, 'impact', path, _decodeImpact),
     readField(object, 'help', path, decodeNonEmptyString),
+    readOptionalField(object, 'helpUrl', path, decodeWebUrl),
     readField(object, 'nodes', path, listDecoder(_decodeNode)),
   )) {
     (
       Ok(value: final id),
       Ok(value: final impact),
       Ok(value: final help),
+      Ok(value: final helpUrl),
       Ok(value: final nodes),
     )
         when !requireImpact || _impactsMapped(impact, nodes) =>
-      Ok((id: id, impact: impact, help: help, nodes: nodes)),
-    (Ok(), Ok(), Ok(), Ok()) => Err(
+      Ok((id: id, impact: impact, help: help, helpUrl: helpUrl, nodes: nodes)),
+    (Ok(), Ok(), Ok(), Ok(), Ok()) => Err(
       SchemaFailure(
         jsonPath: '$path.impact',
         expected: 'one of critical, serious, moderate, minor',
         found: 'null',
       ),
     ),
-    (final id, final impact, final help, final nodes) => Err(
-      firstError([id, impact, help, nodes]),
+    (final id, final impact, final help, final helpUrl, final nodes) => Err(
+      firstError([id, impact, help, helpUrl, nodes]),
     ),
   },
 );
@@ -334,18 +343,16 @@ String _canonical(List<Object> selectors) =>
     normalizeAxeTarget(jsonEncode(selectors))!;
 
 String _message({
-  required bool needsReview,
   required String help,
   required String? failureSummary,
   required String rawTarget,
   required String html,
 }) {
-  final headline = needsReview ? 'Needs review: $help' : help;
   final summary = switch (failureSummary) {
     final text? when text.isNotEmpty => '\n$text',
     _ => '',
   };
-  return '$headline$summary\n$rawTarget\n$html';
+  return '$help$summary\n$rawTarget\n$html';
 }
 
 Severity _severityOf(_Rule rule, _Node node) =>
@@ -359,7 +366,7 @@ Finding _findingOf(
   _Rule rule,
   _Node node,
   String route, {
-  required bool needsReview,
+  required FindingKind kind,
 }) {
   final target = _canonical(node.ancestry ?? node.target);
   return (
@@ -376,12 +383,13 @@ Finding _findingOf(
     route: route,
     target: target,
     message: _message(
-      needsReview: needsReview,
       help: rule.help,
       failureSummary: node.failureSummary,
       rawTarget: jsonEncode(node.target),
       html: node.html,
     ),
+    kind: kind,
+    helpUrl: rule.helpUrl,
     metric: null,
   );
 }
@@ -404,10 +412,10 @@ _Observed _observe(_Axe axe) => (
   findings: [
     for (final rule in axe.violations)
       for (final node in rule.nodes)
-        _findingOf(rule, node, axe.route, needsReview: false),
+        _findingOf(rule, node, axe.route, kind: FindingKind.violation),
     for (final rule in axe.incomplete)
       for (final node in rule.nodes)
-        _findingOf(rule, node, axe.route, needsReview: true),
+        _findingOf(rule, node, axe.route, kind: FindingKind.needsReview),
   ],
   outcomes: [
     for (final rule in axe.violations)
@@ -422,7 +430,8 @@ _Observed _observe(_Axe axe) => (
 /// Turns axe-core JSON into findings and rule outcomes.
 ///
 /// Violations become one finding per node. Incomplete results are needs-review
-/// findings at the same impact, not passes. Passes and inapplicable rules are
+/// findings at the same impact, not passes. A finding links to the rule's
+/// `helpUrl`. Passes and inapplicable rules are
 /// rule outcomes only. Impact maps onto [Severity] by id, and weights use the
 /// shared severity table. The tool version is `testEngine.version`.
 ///

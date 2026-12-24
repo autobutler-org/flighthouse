@@ -9,6 +9,17 @@ Decoded<String> decodeFingerprint(Object? json, String path) => switch (json) {
   _ => mismatch(path, '64 lowercase hex characters', json),
 };
 
+bool isWebUrl(String text) => switch (Uri.tryParse(text)) {
+  final uri? =>
+    (uri.isScheme('http') || uri.isScheme('https')) && uri.host != '',
+  null => false,
+};
+
+Decoded<String> decodeWebUrl(Object? json, String path) => switch (json) {
+  final String text when isWebUrl(text) => Ok(text),
+  _ => mismatch(path, 'an http or https URL', json),
+};
+
 String categoryId(Category category) => category.id;
 
 String sourceId(Source source) => source.id;
@@ -21,6 +32,11 @@ final Decoder<Category> decodeCategory = enumDecoder(
 final Decoder<Severity> decodeSeverity = enumDecoder(
   Severity.values,
   (severity) => severity.id,
+);
+
+final Decoder<FindingKind> decodeKind = enumDecoder(
+  FindingKind.values,
+  (kind) => kind.id,
 );
 
 final Decoder<Source> decodeSource = enumDecoder(Source.values, sourceId);

@@ -12,6 +12,8 @@ Finding findingWith(String seed, Severity severity) => (
   route: '/login',
   target: null,
   message: 'message $seed',
+  kind: FindingKind.violation,
+  helpUrl: null,
   metric: null,
 );
 
@@ -24,7 +26,9 @@ Finding metricFindingWith(String seed, Severity severity) => (
   route: '/login',
   target: null,
   message: 'message $seed',
-  metric: (name: 'rule-$seed', value: 1400, unit: MetricUnit.ms),
+  kind: FindingKind.violation,
+  helpUrl: null,
+  metric: (name: 'rule-$seed', value: 1400, unit: MetricUnit.ms, title: null),
 );
 
 Finding findingFrom(Source source) => (
@@ -36,6 +40,8 @@ Finding findingFrom(Source source) => (
   route: '/login',
   target: null,
   message: 'message ${source.id}',
+  kind: FindingKind.violation,
+  helpUrl: null,
   metric: null,
 );
 
@@ -105,6 +111,8 @@ void main() {
         route: kept.route,
         target: kept.target,
         message: 'a new wording',
+        kind: FindingKind.violation,
+        helpUrl: null,
         metric: kept.metric,
       );
       final rewordedDiff = diffOf(
@@ -418,10 +426,12 @@ void main() {
         route: '/terms',
         target: '.quark-wordmark',
         message:
-            'Needs review: Elements must meet minimum color contrast ratio '
+            'Elements must meet minimum color contrast ratio '
             'thresholds\nFix any of the following:\n  Element background '
             'could not be determined\n[".quark-wordmark"]\n'
             '<div class="quark-wordmark" style="color: red">Quark</div>',
+        kind: FindingKind.needsReview,
+        helpUrl: null,
         metric: null,
       );
       expect(
@@ -442,6 +452,8 @@ void main() {
         route: '/photos',
         target: '["flutter-view > input[aria-label=\\"photo\\"]"]',
         message: 'Form elements must have labels',
+        kind: FindingKind.violation,
+        helpUrl: null,
         metric: null,
       );
       expect(

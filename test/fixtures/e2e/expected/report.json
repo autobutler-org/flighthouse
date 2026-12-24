@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "metadata": {
     "app": "quark",
     "commit": "e2e0000",
@@ -30,10 +30,13 @@
       "route": "/login",
       "target": null,
       "message": "Use efficient cache lifetimes",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/performance/insights/cache",
       "metric": {
         "name": "cache-insight",
         "value": 0.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Use efficient cache lifetimes"
       }
     },
     {
@@ -45,10 +48,13 @@
       "route": "/login",
       "target": null,
       "message": "Minimize main-thread work",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/",
       "metric": {
         "name": "mainthread-work-breakdown",
         "value": 11244.871999999785,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Minimize main-thread work"
       }
     },
     {
@@ -60,10 +66,13 @@
       "route": "/login",
       "target": "div#quark-splash > img",
       "message": "Improve image delivery",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/performance/insights/image-delivery",
       "metric": {
         "name": "image-delivery-insight",
         "value": 0.5,
-        "unit": "score"
+        "unit": "score",
+        "title": "Improve image delivery"
       }
     },
     {
@@ -75,6 +84,8 @@
       "route": "Settings",
       "target": "57308ae3ce70200c",
       "message": "Interactive element has no accessible name; a screen reader announces only its role. (a11y_test.dart:20)",
+      "kind": "violation",
+      "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
       "metric": null
     },
     {
@@ -86,10 +97,13 @@
       "route": "/",
       "target": "body > img",
       "message": "Image elements do not have explicit `width` and `height`",
+      "kind": "violation",
+      "helpUrl": "https://web.dev/articles/optimize-cls#images_without_dimensions",
       "metric": {
         "name": "unsized-images",
         "value": 0.5,
-        "unit": "score"
+        "unit": "score",
+        "title": "Image elements do not have explicit `width` and `height`"
       }
     },
     {
@@ -101,6 +115,8 @@
       "route": "/login",
       "target": null,
       "message": "Browser errors were logged to the console",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/best-practices/errors-in-console/",
       "metric": null
     },
     {
@@ -112,6 +128,8 @@
       "route": "Settings",
       "target": "15c8e38b788ecb74",
       "message": "Form control (text field) has no label; a screen reader cannot say what it is for. A hint or placeholder does not count as a label. (a11y_test.dart:32)",
+      "kind": "violation",
+      "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html",
       "metric": null
     },
     {
@@ -123,10 +141,13 @@
       "route": "/login",
       "target": null,
       "message": "Speed Index",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/speed-index/",
       "metric": {
         "name": "speed-index",
         "value": 57781.36374629719,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Speed Index"
       }
     },
     {
@@ -138,10 +159,13 @@
       "route": "/login",
       "target": null,
       "message": "Forced reflow",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/performance/insights/forced-reflow",
       "metric": {
         "name": "forced-reflow-insight",
         "value": 0.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Forced reflow"
       }
     },
     {
@@ -153,6 +177,8 @@
       "route": "/",
       "target": "body > img",
       "message": "Image elements do not have `[alt]` attributes",
+      "kind": "violation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/image-alt",
       "metric": null
     },
     {
@@ -164,10 +190,13 @@
       "route": "/login",
       "target": null,
       "message": "Max Potential First Input Delay",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/",
       "metric": {
         "name": "max-potential-fid",
         "value": 4310.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Max Potential First Input Delay"
       }
     },
     {
@@ -179,6 +208,8 @@
       "route": "Settings",
       "target": "3ebe6ab22c8d429c",
       "message": "Image has no text alternative; a screen reader cannot describe it. (a11y_test.dart:21)",
+      "kind": "violation",
+      "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
       "metric": null
     },
     {
@@ -190,6 +221,8 @@
       "route": "/",
       "target": "body > div",
       "message": "Background and foreground colors do not have a sufficient contrast ratio.",
+      "kind": "violation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast",
       "metric": null
     },
     {
@@ -201,10 +234,13 @@
       "route": "/login",
       "target": null,
       "message": "Total Blocking Time",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/",
       "metric": {
         "name": "total-blocking-time",
         "value": 7738.568475000007,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Total Blocking Time"
       }
     },
     {
@@ -216,6 +252,8 @@
       "route": "/",
       "target": "body > input",
       "message": "Form elements do not have associated labels",
+      "kind": "violation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/label",
       "metric": null
     },
     {
@@ -227,10 +265,13 @@
       "route": "/login",
       "target": null,
       "message": "Document request latency",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/performance/insights/document-latency",
       "metric": {
         "name": "document-latency-insight",
         "value": 0.5,
-        "unit": "score"
+        "unit": "score",
+        "title": "Document request latency"
       }
     },
     {
@@ -242,6 +283,8 @@
       "route": "/",
       "target": "html",
       "message": "`<html>` element does not have a `[lang]` attribute",
+      "kind": "violation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/html-has-lang",
       "metric": null
     },
     {
@@ -253,6 +296,8 @@
       "route": "/",
       "target": "body > button",
       "message": "Buttons do not have an accessible name",
+      "kind": "violation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/button-name",
       "metric": null
     },
     {
@@ -264,10 +309,13 @@
       "route": "/login",
       "target": null,
       "message": "Network dependency tree",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/performance/insights/network-dependency-tree",
       "metric": {
         "name": "network-dependency-tree-insight",
         "value": 0.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Network dependency tree"
       }
     },
     {
@@ -279,6 +327,8 @@
       "route": "/login",
       "target": null,
       "message": "Missing source maps for large first-party JavaScript",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/devtools/javascript/source-maps/",
       "metric": null
     },
     {
@@ -290,6 +340,8 @@
       "route": "Settings",
       "target": "6285b1bfee38b1e3",
       "message": "Text contrast is 1.5:1; normal text needs at least 4.5:1.",
+      "kind": "violation",
+      "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
       "metric": null
     },
     {
@@ -301,10 +353,13 @@
       "route": "/login",
       "target": null,
       "message": "Reduce JavaScript execution time",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/bootup-time/",
       "metric": {
         "name": "bootup-time",
         "value": 9864.103999999814,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Reduce JavaScript execution time"
       }
     },
     {
@@ -316,10 +371,13 @@
       "route": "/login",
       "target": null,
       "message": "Avoid enormous network payloads",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/total-byte-weight/",
       "metric": {
         "name": "total-byte-weight",
         "value": 32815219.0,
-        "unit": "bytes"
+        "unit": "bytes",
+        "title": "Avoid enormous network payloads"
       }
     },
     {
@@ -331,10 +389,13 @@
       "route": "/login",
       "target": null,
       "message": "Time to Interactive",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/interactive/",
       "metric": {
         "name": "interactive",
         "value": 160016.48552750002,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Time to Interactive"
       }
     },
     {
@@ -346,10 +407,13 @@
       "route": "/login",
       "target": null,
       "message": "LCP request discovery",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/performance/insights/lcp-discovery",
       "metric": {
         "name": "lcp-discovery-insight",
         "value": 0.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "LCP request discovery"
       }
     },
     {
@@ -361,10 +425,13 @@
       "route": "/login",
       "target": null,
       "message": "Reduce unused JavaScript",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/",
       "metric": {
         "name": "unused-javascript",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Reduce unused JavaScript"
       }
     },
     {
@@ -376,6 +443,8 @@
       "route": "/",
       "target": "html",
       "message": "Document doesn't have a `<title>` element",
+      "kind": "violation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/document-title",
       "metric": null
     },
     {
@@ -387,10 +456,13 @@
       "route": "/",
       "target": null,
       "message": "Optimize viewport for mobile",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/performance/insights/viewport",
       "metric": {
         "name": "viewport-insight",
         "value": 0.5,
-        "unit": "score"
+        "unit": "score",
+        "title": "Optimize viewport for mobile"
       }
     },
     {
@@ -402,6 +474,8 @@
       "route": "SignIn",
       "target": "1d8cd040b461f6a7",
       "message": "Text \"Sign in\" looks like a heading (large or bold) but is not exposed as one, so it cannot be navigated to as a heading. (a11y_test.dart:12)",
+      "kind": "violation",
+      "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html",
       "metric": null
     },
     {
@@ -413,10 +487,13 @@
       "route": "/login",
       "target": null,
       "message": "Minify JavaScript",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/performance/unminified-javascript/",
       "metric": {
         "name": "unminified-javascript",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Minify JavaScript"
       }
     },
     {
@@ -428,6 +505,8 @@
       "route": "SignIn",
       "target": "-67d6298c587ef6b",
       "message": "Text contrast is 2.3:1; normal text needs at least 4.5:1.",
+      "kind": "violation",
+      "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
       "metric": null
     },
     {
@@ -439,6 +518,8 @@
       "route": "/login",
       "target": null,
       "message": "Uses deprecated APIs",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/best-practices/deprecations/",
       "metric": null
     },
     {
@@ -450,6 +531,8 @@
       "route": "/",
       "target": null,
       "message": "Browser errors were logged to the console",
+      "kind": "violation",
+      "helpUrl": "https://developer.chrome.com/docs/lighthouse/best-practices/errors-in-console/",
       "metric": null
     },
     {
@@ -461,6 +544,8 @@
       "route": "/",
       "target": "html",
       "message": "Document does not have a main landmark.",
+      "kind": "violation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/landmark-one-main",
       "metric": null
     },
     {
@@ -472,6 +557,8 @@
       "route": "/",
       "target": "body > a",
       "message": "Links do not have a discernible name",
+      "kind": "violation",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/link-name",
       "metric": null
     }
   ],
@@ -1165,7 +1252,8 @@
       "metric": {
         "name": "bootup-time",
         "value": 18.003999999999998,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "JavaScript execution time"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1177,7 +1265,8 @@
       "metric": {
         "name": "cache-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Use efficient cache lifetimes"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1189,7 +1278,8 @@
       "metric": {
         "name": "cls-culprits-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Layout shift culprits"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1201,7 +1291,8 @@
       "metric": {
         "name": "cumulative-layout-shift",
         "value": 0.0,
-        "unit": "ratio"
+        "unit": "ratio",
+        "title": "Cumulative Layout Shift"
       },
       "weight": 25.0,
       "toolScore": 1.0
@@ -1213,7 +1304,8 @@
       "metric": {
         "name": "document-latency-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Document request latency"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1225,7 +1317,8 @@
       "metric": {
         "name": "dom-size-insight",
         "value": 7.0,
-        "unit": "count"
+        "unit": "count",
+        "title": "Optimize DOM size"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1237,7 +1330,8 @@
       "metric": {
         "name": "duplicated-javascript-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Duplicated JavaScript"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1249,7 +1343,8 @@
       "metric": {
         "name": "first-contentful-paint",
         "value": 641.35015,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "First Contentful Paint"
       },
       "weight": 10.0,
       "toolScore": 1.0
@@ -1261,7 +1356,8 @@
       "metric": {
         "name": "font-display-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Font display"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1273,7 +1369,8 @@
       "metric": {
         "name": "forced-reflow-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Forced reflow"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1285,7 +1382,8 @@
       "metric": {
         "name": "image-delivery-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Improve image delivery"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1297,7 +1395,8 @@
       "metric": {
         "name": "interactive",
         "value": 752.7003,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Time to Interactive"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1309,7 +1408,8 @@
       "metric": {
         "name": "largest-contentful-paint",
         "value": 752.7003,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Largest Contentful Paint"
       },
       "weight": 25.0,
       "toolScore": 1.0
@@ -1321,7 +1421,8 @@
       "metric": {
         "name": "legacy-javascript-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Legacy JavaScript"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1333,7 +1434,8 @@
       "metric": {
         "name": "mainthread-work-breakdown",
         "value": 232.00800000000004,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Minimizes main-thread work"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1345,7 +1447,8 @@
       "metric": {
         "name": "max-potential-fid",
         "value": 56.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Max Potential First Input Delay"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1357,7 +1460,8 @@
       "metric": {
         "name": "modern-http-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Modern HTTP"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1369,7 +1473,8 @@
       "metric": {
         "name": "network-dependency-tree-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Network dependency tree"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1381,7 +1486,8 @@
       "metric": {
         "name": "redirects",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Avoid multiple page redirects"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1393,7 +1499,8 @@
       "metric": {
         "name": "render-blocking-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Render-blocking requests"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1405,7 +1512,8 @@
       "metric": {
         "name": "server-response-time",
         "value": 2.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Initial server response time was short"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1417,7 +1525,8 @@
       "metric": {
         "name": "speed-index",
         "value": 641.35015,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Speed Index"
       },
       "weight": 10.0,
       "toolScore": 1.0
@@ -1429,7 +1538,8 @@
       "metric": {
         "name": "third-parties-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "3rd parties"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1441,7 +1551,8 @@
       "metric": {
         "name": "total-blocking-time",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Total Blocking Time"
       },
       "weight": 30.0,
       "toolScore": 1.0
@@ -1453,7 +1564,8 @@
       "metric": {
         "name": "total-byte-weight",
         "value": 1102.0,
-        "unit": "bytes"
+        "unit": "bytes",
+        "title": "Avoids enormous network payloads"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1465,7 +1577,8 @@
       "metric": {
         "name": "unminified-css",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Minify CSS"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1477,7 +1590,8 @@
       "metric": {
         "name": "unminified-javascript",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Minify JavaScript"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1489,7 +1603,8 @@
       "metric": {
         "name": "unsized-images",
         "value": 0.5,
-        "unit": "score"
+        "unit": "score",
+        "title": "Image elements do not have explicit `width` and `height`"
       },
       "weight": 0.0,
       "toolScore": 0.5
@@ -1501,7 +1616,8 @@
       "metric": {
         "name": "unused-css-rules",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Reduce unused CSS"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1513,7 +1629,8 @@
       "metric": {
         "name": "unused-javascript",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Reduce unused JavaScript"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1525,7 +1642,8 @@
       "metric": {
         "name": "viewport-insight",
         "value": 0.5,
-        "unit": "score"
+        "unit": "score",
+        "title": "Optimize viewport for mobile"
       },
       "weight": 0.0,
       "toolScore": 0.5
@@ -1537,7 +1655,8 @@
       "metric": {
         "name": "bootup-time",
         "value": 9864.103999999814,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Reduce JavaScript execution time"
       },
       "weight": 0.0,
       "toolScore": 0.0
@@ -1549,7 +1668,8 @@
       "metric": {
         "name": "cache-insight",
         "value": 0.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Use efficient cache lifetimes"
       },
       "weight": 0.0,
       "toolScore": 0.0
@@ -1561,7 +1681,8 @@
       "metric": {
         "name": "cumulative-layout-shift",
         "value": 0.02527378135078181,
-        "unit": "ratio"
+        "unit": "ratio",
+        "title": "Cumulative Layout Shift"
       },
       "weight": 25.0,
       "toolScore": 1.0
@@ -1573,7 +1694,8 @@
       "metric": {
         "name": "document-latency-insight",
         "value": 0.5,
-        "unit": "score"
+        "unit": "score",
+        "title": "Document request latency"
       },
       "weight": 0.0,
       "toolScore": 0.5
@@ -1585,7 +1707,8 @@
       "metric": {
         "name": "dom-size-insight",
         "value": 34.0,
-        "unit": "count"
+        "unit": "count",
+        "title": "Optimize DOM size"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1597,7 +1720,8 @@
       "metric": {
         "name": "duplicated-javascript-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Duplicated JavaScript"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1609,7 +1733,8 @@
       "metric": {
         "name": "first-contentful-paint",
         "value": 681.13695,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "First Contentful Paint"
       },
       "weight": 10.0,
       "toolScore": 1.0
@@ -1621,7 +1746,8 @@
       "metric": {
         "name": "font-display-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Font display"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1633,7 +1759,8 @@
       "metric": {
         "name": "forced-reflow-insight",
         "value": 0.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Forced reflow"
       },
       "weight": 0.0,
       "toolScore": 0.0
@@ -1645,7 +1772,8 @@
       "metric": {
         "name": "image-delivery-insight",
         "value": 0.5,
-        "unit": "score"
+        "unit": "score",
+        "title": "Improve image delivery"
       },
       "weight": 0.0,
       "toolScore": 0.5
@@ -1657,7 +1785,8 @@
       "metric": {
         "name": "interactive",
         "value": 160016.48552750002,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Time to Interactive"
       },
       "weight": 0.0,
       "toolScore": 0.0
@@ -1669,7 +1798,8 @@
       "metric": {
         "name": "largest-contentful-paint",
         "value": 1190.2739,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Largest Contentful Paint"
       },
       "weight": 25.0,
       "toolScore": 1.0
@@ -1681,7 +1811,8 @@
       "metric": {
         "name": "lcp-discovery-insight",
         "value": 0.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "LCP request discovery"
       },
       "weight": 0.0,
       "toolScore": 0.0
@@ -1693,7 +1824,8 @@
       "metric": {
         "name": "legacy-javascript-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Legacy JavaScript"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1705,7 +1837,8 @@
       "metric": {
         "name": "mainthread-work-breakdown",
         "value": 11244.871999999785,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Minimize main-thread work"
       },
       "weight": 0.0,
       "toolScore": 0.0
@@ -1717,7 +1850,8 @@
       "metric": {
         "name": "max-potential-fid",
         "value": 4310.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Max Potential First Input Delay"
       },
       "weight": 0.0,
       "toolScore": 0.0
@@ -1729,7 +1863,8 @@
       "metric": {
         "name": "modern-http-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Modern HTTP"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1741,7 +1876,8 @@
       "metric": {
         "name": "network-dependency-tree-insight",
         "value": 0.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Network dependency tree"
       },
       "weight": 0.0,
       "toolScore": 0.0
@@ -1753,7 +1889,8 @@
       "metric": {
         "name": "redirects",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Avoid multiple page redirects"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1765,7 +1902,8 @@
       "metric": {
         "name": "render-blocking-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Render-blocking requests"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1777,7 +1915,8 @@
       "metric": {
         "name": "server-response-time",
         "value": 1.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Initial server response time was short"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1789,7 +1928,8 @@
       "metric": {
         "name": "speed-index",
         "value": 57781.36374629719,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Speed Index"
       },
       "weight": 10.0,
       "toolScore": 0.0
@@ -1801,7 +1941,8 @@
       "metric": {
         "name": "total-blocking-time",
         "value": 7738.568475000007,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Total Blocking Time"
       },
       "weight": 30.0,
       "toolScore": 0.0
@@ -1813,7 +1954,8 @@
       "metric": {
         "name": "total-byte-weight",
         "value": 32815219.0,
-        "unit": "bytes"
+        "unit": "bytes",
+        "title": "Avoid enormous network payloads"
       },
       "weight": 0.0,
       "toolScore": 0.5
@@ -1825,7 +1967,8 @@
       "metric": {
         "name": "unminified-css",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Minify CSS"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1837,7 +1980,8 @@
       "metric": {
         "name": "unminified-javascript",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Minify JavaScript"
       },
       "weight": 0.0,
       "toolScore": 0.5
@@ -1849,7 +1993,8 @@
       "metric": {
         "name": "unsized-images",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Image elements have explicit `width` and `height`"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1861,7 +2006,8 @@
       "metric": {
         "name": "unused-css-rules",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Reduce unused CSS"
       },
       "weight": 0.0,
       "toolScore": 1.0
@@ -1873,7 +2019,8 @@
       "metric": {
         "name": "unused-javascript",
         "value": 0.0,
-        "unit": "ms"
+        "unit": "ms",
+        "title": "Reduce unused JavaScript"
       },
       "weight": 0.0,
       "toolScore": 0.5
@@ -1885,7 +2032,8 @@
       "metric": {
         "name": "viewport-insight",
         "value": 1.0,
-        "unit": "score"
+        "unit": "score",
+        "title": "Optimize viewport for mobile"
       },
       "weight": 0.0,
       "toolScore": 1.0

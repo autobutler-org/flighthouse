@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flighthouse/flighthouse.dart';
 import 'package:test/test.dart';
@@ -67,6 +68,38 @@ void main() {
     });
   });
 
+  group('schema version 1', () {
+    Object? versionOne() => jsonDecode(
+      File('test/fixtures/model/report-v1.json').readAsStringSync(),
+    );
+
+    test('loads with violations and no links or titles', () {
+      final report = reportFromJson(versionOne())
+          .fold((report) => report, (failure) => fail('$failure'));
+      expect(report.findings, isNotEmpty);
+      expect(
+        report.findings.map((finding) => (finding.kind, finding.helpUrl)),
+        everyElement((FindingKind.violation, null)),
+      );
+      expect(report.measurements, isNotEmpty);
+      expect(
+        report.measurements.map((measurement) => measurement.metric.title),
+        everyElement(isNull),
+      );
+      expect(reportToJson(report)['schemaVersion'], 2);
+    });
+
+    test('refuses the fields version 2 added', () {
+      final json = versionOne()! as Map<String, Object?>;
+      final findings = [...json['findings']! as List<Object?>];
+      findings[0] = {...findings[0]! as Map<String, Object?>, 'helpUrl': null};
+      expect(
+        pathOf(reportFromJson({...json, 'findings': findings})),
+        r'$.findings[0]',
+      );
+    });
+  });
+
   group('canonical encoding', () {
     test('list order does not change the output', () {
       final forward = jsonEncode(reportToJson(sampleReport()));
@@ -118,7 +151,7 @@ void main() {
 
   group('validation', () {
     test('a different schema version is refused', () {
-      final json = {...reportToJson(sampleReport()), 'schemaVersion': 2};
+      final json = {...reportToJson(sampleReport()), 'schemaVersion': 3};
       expect(pathOf(reportFromJson(json)), r'$.schemaVersion');
     });
 
@@ -133,6 +166,24 @@ void main() {
         pathOf(reportFromJson({...json, 'findings': findings})),
         r'$.findings[1].severity',
       );
+    });
+
+    test('a help link that is not an absolute web URL is refused', () {
+      for (final url in [
+        'javascript:alert(1)',
+        '/rules/label',
+        'ftp://example.com/label',
+        'https://',
+        '',
+      ]) {
+        final json = {...findingToJson(contrastFinding), 'helpUrl': url};
+        expect(pathOf(findingFromJson(json)), r'$.helpUrl', reason: url);
+      }
+    });
+
+    test('an unknown finding kind is refused', () {
+      final json = {...findingToJson(contrastFinding), 'kind': 'manual'};
+      expect(pathOf(findingFromJson(json)), r'$.kind');
     });
 
     test('a malformed fingerprint is refused', () {

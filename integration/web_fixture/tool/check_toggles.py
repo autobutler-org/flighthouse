@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-NEEDS_REVIEW = "Needs review:"
+NEEDS_REVIEW = "needs-review"
 
 
 def fail(message):
@@ -53,7 +53,7 @@ def new_findings(current, known, category):
         for fingerprint, finding in by_fingerprint(current).items()
         if fingerprint not in seen
         and finding["category"] == category
-        and not finding["message"].startswith(NEEDS_REVIEW)
+        and finding["kind"] != NEEDS_REVIEW
     ]
 
 

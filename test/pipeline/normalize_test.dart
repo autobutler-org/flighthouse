@@ -15,6 +15,8 @@ Finding finding({
   Severity severity = Severity.critical,
   String message = 'Images need alt text',
   Source source = Source.lighthouse,
+  FindingKind kind = FindingKind.violation,
+  String? helpUrl,
 }) => (
   fingerprint: fingerprint(
     source: source,
@@ -29,6 +31,8 @@ Finding finding({
   route: route,
   target: target,
   message: message,
+  kind: kind,
+  helpUrl: helpUrl,
   metric: null,
 );
 
@@ -49,7 +53,7 @@ Measurement measurement({String route = '/login'}) => (
   source: Source.lighthouse,
   category: Category.perf,
   route: route,
-  metric: (name: 'lcp', value: 1200, unit: MetricUnit.ms),
+  metric: (name: 'lcp', value: 1200, unit: MetricUnit.ms, title: null),
   weight: 25,
   toolScore: 0.95,
 );
@@ -172,6 +176,24 @@ void main() {
       expect(deduped.findings.first.message, 'first');
       expect(deduped.findings.first.severity, Severity.critical);
       expect(deduped.findings.last.rule, 'label');
+    });
+
+    test('a violation wins over a needs-review twin, in either order', () {
+      final violation = finding(helpUrl: 'https://example.com/image-alt');
+      final review = finding(
+        kind: FindingKind.needsReview,
+        helpUrl: 'https://example.com/image-alt',
+      );
+      for (final findings in [
+        [violation, review],
+        [review, violation],
+      ]) {
+        final deduped = dedupe(observations(findings: findings));
+        expect(deduped.findings, [violation]);
+      }
+      expect(dedupe(observations(findings: [review, review])).findings, [
+        review,
+      ]);
     });
 
     test('a rule failed anywhere on a route is failed', () {

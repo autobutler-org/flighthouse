@@ -10,6 +10,7 @@ const Metric frameBuild = (
   name: 'frame_build_time_p90',
   value: 12.5,
   unit: MetricUnit.ms,
+  title: null,
 );
 
 final Finding contrastFinding = (
@@ -21,6 +22,8 @@ final Finding contrastFinding = (
   route: '/login',
   target: 'flt-semantics[role="button"]',
   message: 'Elements must meet minimum color contrast ratio thresholds',
+  kind: FindingKind.needsReview,
+  helpUrl: 'https://dequeuniversity.com/rules/axe/4.10/color-contrast',
   metric: null,
 );
 
@@ -33,6 +36,8 @@ final Finding slowFrameFinding = (
   route: '/photos',
   target: null,
   message: 'p90 frame build time exceeds the 16 ms budget',
+  kind: FindingKind.violation,
+  helpUrl: null,
   metric: frameBuild,
 );
 
@@ -58,7 +63,12 @@ const Measurement lcpMeasurement = (
   source: Source.lighthouse,
   category: Category.perf,
   route: '/login',
-  metric: (name: 'largest-contentful-paint', value: 1800, unit: MetricUnit.ms),
+  metric: (
+    name: 'largest-contentful-paint',
+    value: 1800,
+    unit: MetricUnit.ms,
+    title: 'Largest Contentful Paint',
+  ),
   weight: 25,
   toolScore: 0.92,
 );

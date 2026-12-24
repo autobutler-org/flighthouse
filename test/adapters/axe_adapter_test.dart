@@ -45,10 +45,12 @@ Map<String, Object?> rule(
   Object? impact,
   List<Object?> nodes, {
   String? help,
+  Object? helpUrl,
 }) => {
   'id': id,
   'impact': impact,
   'help': help ?? 'Help for $id',
+  'helpUrl': ?helpUrl,
   'nodes': nodes,
 };
 
@@ -88,6 +90,39 @@ int nodeCount(Map<String, Object?> json, String group) {
 }
 
 void main() {
+  group('help links', () {
+    test('every finding in a real report has one', () {
+      final findings = parsed(fixture('login.json')).findings;
+      expect(findings, isNotEmpty);
+      expect(
+        findings.map((finding) => finding.helpUrl),
+        everyElement(startsWith('https://dequeuniversity.com/rules/axe/')),
+      );
+    });
+
+    test('a rule without one has no link', () {
+      final output = parsed(
+        jsonEncode(
+          document(
+            violations: [
+              rule('label', 'critical', [axeNode()]),
+            ],
+          ),
+        ),
+      );
+      expect(output.findings.single.helpUrl, isNull);
+    });
+
+    test('one that is not a web URL names its path', () {
+      final json = document(
+        violations: [
+          rule('label', 'critical', [axeNode()], helpUrl: 'javascript:x'),
+        ],
+      );
+      expect(failureOf(json), contains(r'$.violations[0].helpUrl'));
+    });
+  });
+
   group('quark 4.11.1 fixtures', () {
     for (final name in ['login.json', 'files.json', 'photos.json']) {
       final json = fixtureJson(name);
@@ -101,13 +136,13 @@ void main() {
         expect(output.findings, hasLength(violationCount + incompleteCount));
         expect(
           output.findings.where(
-            (finding) => !finding.message.startsWith('Needs review:'),
+            (finding) => finding.kind == FindingKind.violation,
           ),
           hasLength(violationCount),
         );
         expect(
           output.findings.where(
-            (finding) => finding.message.startsWith('Needs review:'),
+            (finding) => finding.kind == FindingKind.needsReview,
           ),
           hasLength(incompleteCount),
         );
@@ -156,7 +191,7 @@ void main() {
           .where(
             (finding) =>
                 finding.rule == 'region' &&
-                !finding.message.startsWith('Needs review:'),
+                finding.kind == FindingKind.violation,
           )
           .toList();
       expect(regions, hasLength(6));
@@ -210,7 +245,7 @@ void main() {
             .where(
               (finding) =>
                   finding.rule == 'region' &&
-                  !finding.message.startsWith('Needs review:'),
+                  finding.kind == FindingKind.violation,
             )
             .map((finding) => finding.target)
             .toSet();
@@ -231,8 +266,7 @@ void main() {
       );
       final region = output.findings.singleWhere(
         (finding) =>
-            finding.rule == 'region' &&
-            !finding.message.startsWith('Needs review:'),
+            finding.rule == 'region' && finding.kind == FindingKind.violation,
       );
       expect(region.severity, Severity.moderate);
       expect(region.message, contains('["flt-semantics-host"]'));
@@ -254,7 +288,7 @@ void main() {
         reviews,
         everyElement(
           predicate<Finding>(
-            (finding) => finding.message.startsWith('Needs review:'),
+            (finding) => finding.kind == FindingKind.needsReview,
           ),
         ),
       );
@@ -484,6 +518,8 @@ void main() {
             route: 'http://127.0.0.1:8771/login',
             target: raw,
             message: 'kept',
+            kind: FindingKind.violation,
+            helpUrl: null,
             metric: null,
           ),
           (
@@ -495,6 +531,8 @@ void main() {
             route: 'http://127.0.0.1:8771/login',
             target: raw,
             message: 'kept',
+            kind: FindingKind.violation,
+            helpUrl: null,
             metric: null,
           ),
         ],
@@ -757,7 +795,7 @@ void main() {
       expect(
         output.findings.single.message,
         startsWith(
-          'Needs review: Elements must meet minimum color contrast ratio thresholds',
+          'Elements must meet minimum color contrast ratio thresholds',
         ),
       );
     });

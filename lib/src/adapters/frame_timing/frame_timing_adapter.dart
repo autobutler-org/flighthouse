@@ -133,6 +133,7 @@ Metric _metricOf(String key, double value) => (
   name: key,
   value: value,
   unit: _missedKeys.contains(key) ? MetricUnit.count : MetricUnit.ms,
+  title: null,
 );
 
 List<Finding> _findingsOf(_Summary summary, String route) => [
@@ -161,6 +162,8 @@ List<Finding> _findingsOf(_Summary summary, String route) => [
             '${frameBudgetMillis.toInt()} ms ${phase.noun} budget; the average '
             '${phase.noun} time was '
             '${summary.measured[_averageKey(phase)]!.toStringAsFixed(1)} ms',
+        kind: FindingKind.violation,
+        helpUrl: null,
         metric: _metricOf(
           _averageKey(phase),
           summary.measured[_averageKey(phase)]!,

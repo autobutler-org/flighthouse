@@ -105,6 +105,36 @@ void main() {
       expect(cls.metric.unit, MetricUnit.ratio);
     });
 
+    test('titles metrics with the audit title', () {
+      expect({
+        for (final measurement in output.measurements)
+          measurement.metric.name: measurement.metric.title,
+      }, containsPair('largest-contentful-paint', 'Largest Contentful Paint'));
+    });
+
+    test('links a finding to the first web link in the description', () {
+      String? linkFor(Object? description) =>
+          parsed(
+                jsonEncode(
+                  withAudit(fixtureJson('quark-login.json'), 'speed-index', {
+                    'description': description,
+                  }),
+                ),
+              ).findings
+              .singleWhere((finding) => finding.rule == 'speed-index')
+              .helpUrl;
+      expect(
+        linkFor('A. [Learn](https://web.dev/lcp) or [more](https://web.dev/b)'),
+        'https://web.dev/lcp',
+      );
+      expect(
+        linkFor('A. [Bad](javascript:x) [Learn](https://web.dev/lcp).'),
+        'https://web.dev/lcp',
+      );
+      expect(linkFor('No link here.'), isNull);
+      expect(linkFor(null), isNull);
+    });
+
     test('a failing weighted metric is a serious finding with its metric', () {
       final finding = output.findings.singleWhere(
         (finding) => finding.rule == 'total-blocking-time',

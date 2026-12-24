@@ -79,10 +79,12 @@ Finding _normalizeFinding(Finding finding, String route, String? target) => (
   route: route,
   target: target,
   message: finding.message,
+  kind: finding.kind,
+  helpUrl: finding.helpUrl,
   metric: finding.metric,
 );
 
-Finding _withSeverity(Finding finding, Severity severity) => (
+Finding _merged(Finding finding, Severity severity, FindingKind kind) => (
   fingerprint: finding.fingerprint,
   source: finding.source,
   category: finding.category,
@@ -91,10 +93,15 @@ Finding _withSeverity(Finding finding, Severity severity) => (
   route: finding.route,
   target: finding.target,
   message: finding.message,
+  kind: kind,
+  helpUrl: finding.helpUrl,
   metric: finding.metric,
 );
 
 Severity _mostSevere(Severity left, Severity right) =>
+    left.index <= right.index ? left : right;
+
+FindingKind _mostCertain(FindingKind left, FindingKind right) =>
     left.index <= right.index ? left : right;
 
 typedef _OutcomeKey = (Source, Category, String, String);
@@ -102,16 +109,20 @@ typedef _OutcomeKey = (Source, Category, String, String);
 /// Collapses duplicates that the same tool reported more than once.
 ///
 /// Findings with one fingerprint become the first one seen, at the highest
-/// severity seen. Rule outcomes for one source, category, rule, and route
-/// become one that passed only if all passed, at the largest weight.
-/// Measurements are kept as they are. First-seen order is kept.
+/// severity seen, and a violation if any of them was one. Rule outcomes for one
+/// source, category, rule, and route become one that passed only if all passed,
+/// at the largest weight. Measurements are kept as they are. First-seen order
+/// is kept.
 Observations dedupe(Observations observations) {
   final findings = <String, Finding>{};
   for (final finding in observations.findings) {
     findings.update(
       finding.fingerprint,
-      (seen) =>
-          _withSeverity(seen, _mostSevere(seen.severity, finding.severity)),
+      (seen) => _merged(
+        seen,
+        _mostSevere(seen.severity, finding.severity),
+        _mostCertain(seen.kind, finding.kind),
+      ),
       ifAbsent: () => finding,
     );
   }
