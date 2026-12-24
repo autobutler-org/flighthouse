@@ -88,7 +88,7 @@ Future<Result<String, Failure>> acquireAxeScript({
         MissingToolFailure(
           tool: 'axe-core $version',
           installHint:
-              'set web.axe.scriptPath to a local axe.min.js or choose a '
+              'Set web.axe.scriptPath to a local axe.min.js or choose a '
               'published axe-core version',
         ),
       );

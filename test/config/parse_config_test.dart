@@ -656,7 +656,7 @@ void main() {
         'not supported by flighthouse 9.9.9, which accepts app, reportDir, '
         'baseline, sources, routes, scoring, gate, web; check the spelling, '
         'or install the newer flighthouse that added it '
-        '(see docs/quickstart-web.md#install-flighthouse)',
+        '(see https://github.com/autobutler-org/flighthouse/blob/main/docs/quickstart-web.md#install-flighthouse)',
       );
     });
 

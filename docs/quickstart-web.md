@@ -19,7 +19,7 @@ checks.
 | Lighthouse | 13.5.0, `npm install -g lighthouse@13.5.0` | `collect` |
 | Chrome | 152.0.7977.42, downloaded by `collect` | `collect` |
 | axe-core | 4.11.1, downloaded by `collect` | `collect` |
-| Memory and time | about 115 s and 4.3 to 5.1 GB peak for Quark, almost all in `flutter build web` | `collect` |
+| Memory and time | about 115 s and 4.3 to 5.1 GB peak for Quark, almost all in `flutter build web`; the first run takes longer, because it also downloads Chrome and axe-core | `collect` |
 
 The memory and time figures come from [#139](https://github.com/autobutler-org/flighthouse/issues/139): `collect`
 on Quark with one route, on an 8-core, 16 GB machine. Memory climbs through the build; Chrome, Lighthouse, and axe
@@ -304,7 +304,8 @@ gate passed
 ```
 
 `collect` prints a line as it builds the web app, starts Chrome, and audits each route with Lighthouse and then axe,
-so a long build shows which step is running. The first run also downloads Chrome.
+so a long build shows which step is running. The first run also downloads Chrome and axe-core
+into `~/.cache/flighthouse`. No download progress is printed, so a slow download can look stuck.
 
 After each route, `collect` prints `audited <route> with <tool> in <seconds>s`, the wall-clock time from the start of
 that route's audit to the start of the next one, to one decimal place. When a route's audit fails, the line reads
@@ -392,12 +393,13 @@ jobs:
       - run: npm install --global lighthouse@13.5.0
       - run: tool/chrome_libraries.sh
       - run: |
-          dart pub global activate --source git https://github.com/autobutler-org/flighthouse.git
+          dart pub global activate flighthouse 0.2.0
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
       - run: flighthouse collect
       - run: flighthouse ci
 ```
 
+The sketch pins flighthouse, so a new release cannot change the gate until you raise the version.
 `tool/chrome_libraries.sh` is a copy of [`chrome_libraries.sh`](../integration/web_fixture/tool/chrome_libraries.sh)
 in your repository. Drop the credentials if the app has no `auth`, and keep in mind that `auth` needs a backend the
 job can reach.
@@ -496,26 +498,26 @@ run.
 The command started but did not print a version, so it is probably not Lighthouse. The same message says `an
 unusable version` when it printed something else.
 
-#### `Flutter not found. Install it with: follow https://docs.flutter.dev/get-started/install and put flutter on PATH`
+#### `Flutter not found. Follow https://docs.flutter.dev/get-started/install and put flutter on PATH`
 
 The build command is `flutter`, or `pubspec.yaml` pins an exact Flutter version, and `flutter` is not on `PATH`.
 
-#### `Flutter … (pinned by …/pubspec.yaml; flutter on PATH is …) not found. Install it with: follow https://docs.flutter.dev/install/archive to get Flutter … and put its bin directory first on PATH`
+#### `Flutter … (pinned by …/pubspec.yaml; flutter on PATH is …) not found. Follow https://docs.flutter.dev/install/archive to get Flutter … and put its bin directory first on PATH`
 
 `pubspec.yaml` pins a Flutter version and the `flutter` on `PATH` is a different one, so `collect` stopped before
 building. Install the pinned version and put its `bin` directory first on `PATH`, or change the pin.
 
-#### `… not found. Install it with: install it or change web.build.command to a command that is installed`
+#### `… not found. Install it and put it on PATH, or change web.build.command to a command that is installed`
 
 The executable named first in a custom `build.command`, shown at the start of the message, could not be started.
 Install that program and put it on `PATH`, or change `build.command` to one that is installed.
 
-#### `… Node.js 22 is required to run Lighthouse; install it and put node on PATH`
+#### `… Node.js 22 is required to run Lighthouse; install it from https://nodejs.org and put node on PATH`
 
 Lighthouse is installed but `node` is not on `PATH`, so its `lighthouse --version` check could not start. Install
 Node.js 22 and make sure `node` runs from the same shell as `flighthouse`.
 
-#### `axe-core … not found. Install it with: set web.axe.scriptPath to a local axe.min.js or choose a published axe-core version`
+#### `axe-core … not found. Set web.axe.scriptPath to a local axe.min.js or choose a published axe-core version`
 
 `axe.version` is not a published axe-core release. Use a released version such as `4.11.1`, or point
 `axe.scriptPath` at a script you already have.
@@ -524,8 +526,9 @@ Node.js 22 and make sure `node` runs from the same shell as `flighthouse`.
 
 #### `flutter build web … exited with code …: …`
 
-The build failed. The text after the colon is the first line of its standard error. Run the same command in
-`projectDir` to see all of it.
+The build failed. The message shows the first line of its standard error, then `...` and the last five lines when
+there are more than six. flighthouse does not save the full output, so run the same command in `projectDir` to see all
+of it.
 
 #### `could not use web build output …: not found after a successful build`
 
@@ -621,7 +624,7 @@ typed. The reason is one of:
 
 ### Config, report, and gate
 
-#### `… create flighthouse.yaml in … (see docs/quickstart-web.md#configure)`
+#### `… create flighthouse.yaml in … (see https://github.com/…/docs/quickstart-web.md#configure)`
 
 There is no `flighthouse.yaml` in the working directory. Run flighthouse from the app's root, pass `--config` with
 the file's path, or create the file as [Configure](#configure) shows.
@@ -644,7 +647,8 @@ are not strings in YAML; quote them, as in `command: ['true']`.
 
 #### `could not read …/raw/lighthouse: not found; run flighthouse collect first`
 
-`report`, `ci`, or `baseline` ran before a successful `collect`. `ci` prints `the gate was not evaluated because
+`report`, `ci`, or `baseline` ran before a successful `collect`, or with a relative `--report-dir` from another
+directory. `--report-dir` resolves against the current directory, not the config file's. `ci` prints `the gate was not evaluated because
 some inputs were unusable:` first and exits 3. `baseline` prints `the baseline was not touched` and leaves it as it
 was.
 

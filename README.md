@@ -36,17 +36,21 @@ dart pub global activate flighthouse
 The web runner needs 0.2.0 or later; `flighthouse --version` prints `(web runner)` after the version when it is
 there. If pub.dev installs an older release, [install from git](docs/quickstart-web.md#install-flighthouse).
 
+The documentation links on this page open the `main` branch, which can describe changes that are not released yet. For
+the documentation of the version you installed, open its [tag](https://github.com/autobutler-org/flighthouse/tags).
+
 ## Usage
 
 ```sh
 flighthouse collect             # copy imported raw outputs into <reportDir>/raw and run Lighthouse and axe when web is configured
 flighthouse report              # write report.json and report.html
-flighthouse ci                  # report, then gate against the baseline
 flighthouse baseline --update   # accept the current findings and scores as the baseline
+flighthouse ci                  # report, then gate against the baseline
 ```
 
 Every command takes `--config` (default `flighthouse.yaml`) and `--report-dir`; `collect --host` picks an entry of
-`.flighthouse/hosts.yaml` for sign-in.
+`.flighthouse/hosts.yaml` for sign-in. Relative paths inside the config resolve against the config file's directory, and
+a relative `--report-dir` resolves against the current directory.
 
 Exit codes: `0` passed, `1` the gate failed, `2` usage or config error, `3` unusable input or missing tool. `ci`
 exits `3` until a baseline exists. The quickstart explains [the baseline](docs/quickstart-web.md#the-baseline) and

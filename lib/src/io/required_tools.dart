@@ -4,16 +4,18 @@ import '../result/failure.dart';
 import '../result/result.dart';
 import 'web_build.dart';
 
+const _installLighthouse = 'npm install -g lighthouse';
+
 const missingLighthouse = MissingToolFailure(
   tool: 'Lighthouse',
-  installHint: 'npm install -g lighthouse',
+  installHint: 'Install it with: $_installLighthouse',
 );
 
 const missingNode = MissingToolFailure(
   tool: 'Node.js',
   installHint:
-      'https://nodejs.org (Node.js 22 is required to run Lighthouse; install '
-      'it and put node on PATH)',
+      'Node.js 22 is required to run Lighthouse; install it from '
+      'https://nodejs.org and put node on PATH',
 );
 
 const _commandNotFound = 127;
@@ -21,7 +23,7 @@ const _commandNotFound = 127;
 final _envMissingNode = RegExp(r'\benv: \W?node\W?: No such file');
 
 const _flutterInstallHint =
-    'follow https://docs.flutter.dev/get-started/install and put flutter on '
+    'Follow https://docs.flutter.dev/get-started/install and put flutter on '
     'PATH';
 
 final _versionPattern = RegExp(r'^v?\d+\.\d+\.\d+');
@@ -34,8 +36,8 @@ MissingToolFailure missingBuildTool(String executable) => _isFlutter(executable)
     : MissingToolFailure(
         tool: executable,
         installHint:
-            'install it or change web.build.command to a command that is '
-            'installed',
+            'Install it and put it on PATH, or change web.build.command to a '
+            'command that is installed',
       );
 
 bool _isFlutter(String executable) {
@@ -76,7 +78,7 @@ Future<Result<String, Failure>> checkLighthouse({
         path: commandText,
         reason:
             'printed ${version.isEmpty ? 'no version' : 'an unusable version'}'
-            '; reinstall it with: ${missingLighthouse.installHint}',
+            '; reinstall it with: $_installLighthouse',
       ),
     );
   }

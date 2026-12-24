@@ -2,6 +2,7 @@ import 'package:yaml/yaml.dart';
 
 import '../model/enums.dart';
 import '../pipeline/route.dart';
+import '../result/docs_url.dart';
 import '../result/failure.dart';
 import '../result/result.dart';
 import 'config.dart';
@@ -846,7 +847,7 @@ String _unsupportedRootKey(String? version) =>
     'not supported by ${version == null ? 'this flighthouse build' : 'flighthouse $version'}, '
     'which accepts ${_rootKeys.join(', ')}; check the spelling, or install '
     'the newer flighthouse that added it '
-    '(see docs/quickstart-web.md#install-flighthouse)';
+    '(see ${webQuickstartUrl('install-flighthouse')})';
 
 Parsed<Config> _readConfig(YamlNode root, String? version) =>
     readMapping(

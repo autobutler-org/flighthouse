@@ -101,8 +101,8 @@ void main() {
     expect(
       outcome.run.err,
       contains(
-        'Node.js 22 is required to run Lighthouse; install it and put node '
-        'on PATH',
+        'Node.js 22 is required to run Lighthouse; install it from '
+        'https://nodejs.org and put node on PATH',
       ),
     );
     expect(outcome.run.err, isNot(contains('No such file or directory')));
@@ -133,7 +133,7 @@ void main() {
     });
 
     expect(outcome.run.code, exitInputError);
-    expect(outcome.run.err, contains('Flutter not found. Install it with:'));
+    expect(outcome.run.err, contains('Flutter not found. Follow https'));
     expect(outcome.run.err, contains('docs.flutter.dev'));
     expect(outcome.launches, 0);
     expectNothingStored();

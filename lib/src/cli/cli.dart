@@ -30,6 +30,7 @@ import '../pipeline/gate.dart';
 import '../pipeline/scoring.dart';
 import '../render/html_renderer.dart';
 import '../render/json_renderer.dart';
+import '../result/docs_url.dart';
 import '../result/failure.dart';
 import '../result/result.dart';
 
@@ -114,7 +115,7 @@ Future<Result<_Context, Failure>> _load(
         problem:
             'not found; create ${p.basename(absoluteConfigPath)} in '
             '${p.dirname(absoluteConfigPath)} '
-            '(see docs/quickstart-web.md#configure)',
+            '(see ${webQuickstartUrl('configure', version: version)})',
       ),
     );
   }
@@ -695,7 +696,9 @@ Future<int> runCli(
         )
         ..argParser.addOption(
           'report-dir',
-          help: 'Overrides reportDir from the configuration.',
+          help:
+              'Overrides reportDir from the configuration. A relative path '
+              'resolves against the current directory.',
         )
         ..argParser.addFlag(
           'version',
