@@ -46,6 +46,39 @@ jobs:
             echo "node is on PATH; the core must build and test without it"
             exit 1
           fi
+      - name: Resolve dependencies
+        run: make setup/deps
+      - name: Check formatting and analysis
+        run: make check/format check/lint
+      - name: Test with line coverage of lib/ against the floor
+        run: make check/coverage
+      - name: Publish the line coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/summary.md ]; then
+            cat coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Run the CLI against recorded fixtures
+        run: make test/cli
+      - name: Validate the package for publishing
+        run: make check/publish
+  pana:
+    name: pub.dev score
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.1
+      - name: Cache the pub cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-dart-3.14.1-${{ hashFiles('**/pubspec.yaml', '**/pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-dart-3.14.1-
       - name: Decide whether to score the package
         id: pana
         env:
@@ -63,25 +96,9 @@ jobs:
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Resolve dependencies
-        run: make setup/deps
-      - name: Check formatting and analysis
-        run: make check/format check/lint
-      - name: Test with line coverage of lib/ against the floor
-        run: make check/coverage
-      - name: Publish the line coverage summary
-        if: always()
-        run: |
-          if [ -f coverage/summary.md ]; then
-            cat coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Run the CLI against recorded fixtures
-        run: make test/cli
       - name: Score the package like pub.dev
         if: steps.pana.outputs.run == 'true'
         run: make check/pana/flighthouse
-      - name: Validate the package for publishing
-        run: make check/publish
   flutter:
     name: Flutter companion package
     runs-on: ubuntu-latest

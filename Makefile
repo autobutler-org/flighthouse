@@ -11,6 +11,7 @@ unexport GIT_PREFIX
 
 FIXTURES := test/fixtures
 COMPANION := packages/flighthouse_flutter
+CLI_DILL := build/flighthouse.dill
 VERSION := $(shell sed -n 's/^version: //p' pubspec.yaml)
 RELEASE_TAG := v$(VERSION)
 
@@ -114,31 +115,36 @@ release: ## Tag the pubspec version on main, push the tag (which publishes it), 
 	gh release create "$(RELEASE_TAG)" --verify-tag --title "$(RELEASE_TAG)" --generate-notes
 	echo "Pushed $(RELEASE_TAG); the Publish workflow takes it from here"
 
+.PHONY: build/cli
+build/cli: ## Compile the CLI to a kernel snapshot once for fast repeated runs
+	mkdir -p $(dir $(CLI_DILL))
+	dart compile kernel bin/flighthouse.dart -o $(CLI_DILL)
+
 .PHONY: test/cli
-test/cli: test/quark test/quark/web test/cli/timeline ## Run the CLI's collect and ci commands against recorded fixtures
-	dart run bin/flighthouse.dart --config $(FIXTURES)/e2e/flighthouse.yaml collect
-	dart run bin/flighthouse.dart --config $(FIXTURES)/e2e/flighthouse.yaml ci
+test/cli: build/cli test/quark test/quark/web test/cli/timeline ## Run the CLI's collect and ci commands against recorded fixtures
+	dart run $(CLI_DILL) --config $(FIXTURES)/e2e/flighthouse.yaml collect
+	dart run $(CLI_DILL) --config $(FIXTURES)/e2e/flighthouse.yaml ci
 
 .PHONY: test/cli/timeline
-test/cli/timeline: ## Run collect and report on the recorded frame timings, and expect ci to fail on the janky scenario
-	dart run bin/flighthouse.dart --config $(FIXTURES)/e2e_timeline/flighthouse.yaml collect
-	dart run bin/flighthouse.dart --config $(FIXTURES)/e2e_timeline/flighthouse.yaml report
+test/cli/timeline: build/cli ## Run collect and report on the recorded frame timings, and expect ci to fail on the janky scenario
+	dart run $(CLI_DILL) --config $(FIXTURES)/e2e_timeline/flighthouse.yaml collect
+	dart run $(CLI_DILL) --config $(FIXTURES)/e2e_timeline/flighthouse.yaml report
 	status=0
-	dart run bin/flighthouse.dart --config $(FIXTURES)/e2e_timeline/flighthouse.yaml ci || status=$$?
+	dart run $(CLI_DILL) --config $(FIXTURES)/e2e_timeline/flighthouse.yaml ci || status=$$?
 	if [ "$$status" -ne 1 ]; then
 		echo "expected ci to exit 1 (gate failed) on the janky frame timings, got $$status" >&2
 		exit 1
 	fi
 
 .PHONY: test/quark
-test/quark: ## Run the CI gate against real quark page audits
-	dart run bin/flighthouse.dart --config $(FIXTURES)/quark/48a76ae/flighthouse.yaml collect
-	dart run bin/flighthouse.dart --config $(FIXTURES)/quark/48a76ae/flighthouse.yaml ci
+test/quark: build/cli ## Run the CI gate against real quark page audits
+	dart run $(CLI_DILL) --config $(FIXTURES)/quark/48a76ae/flighthouse.yaml collect
+	dart run $(CLI_DILL) --config $(FIXTURES)/quark/48a76ae/flighthouse.yaml ci
 
 .PHONY: test/quark/web
-test/quark/web: ## Run the CI gate against the recorded authenticated quark web collection
-	dart run bin/flighthouse.dart --config $(FIXTURES)/quark/d8d2618e/flighthouse.yaml collect
-	dart run bin/flighthouse.dart --config $(FIXTURES)/quark/d8d2618e/flighthouse.yaml ci
+test/quark/web: build/cli ## Run the CI gate against the recorded authenticated quark web collection
+	dart run $(CLI_DILL) --config $(FIXTURES)/quark/d8d2618e/flighthouse.yaml collect
+	dart run $(CLI_DILL) --config $(FIXTURES)/quark/d8d2618e/flighthouse.yaml ci
 
 .PHONY: run/quark/web
 run/quark/web: ## Collect quark live (needs ../quark, its backend, and FLIGHTHOUSE_* variables)
